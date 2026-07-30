@@ -1,0 +1,380 @@
+{
+  "summary": {
+    "pass": 65,
+    "fail": 9,
+    "skip": 0,
+    "total": 74
+  },
+  "results": [
+    {
+      "name": "POST /api/auth/register — customer registration",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/auth/login — customer login",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /health — health check",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/nonexistent — 404 handler",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/categories — list categories",
+      "status": "PASS",
+      "detail": "7 categories"
+    },
+    {
+      "name": "GET /api/categories/:id — get category by id",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/products — list products",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/products/:id — get product by id",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/reviews/product/:productId — public reviews",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/auth/login — invalid creds fail",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/auth/login — validation: missing fields",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/auth/refresh-token — valid refresh",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/auth/logout — logout",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/auth/login — re-login after logout",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "PATCH /api/auth/change-password — invalid old password",
+      "status": "FAIL",
+      "detail": "status 400 !== 401"
+    },
+    {
+      "name": "POST /api/categories — create category",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "PATCH /api/categories/:id — update category",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "PATCH /api/categories/:id/toggle — toggle category",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "DELETE /api/categories/:id — delete category",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "PATCH /api/categories/reorder — reorder categories",
+      "status": "FAIL",
+      "detail": "status 400 !== 200, success=false"
+    },
+    {
+      "name": "POST /api/products — create product",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "PATCH /api/products/:id — update product",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/products/:id/duplicate — duplicate product",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "PATCH /api/products/:id/toggle — toggle product",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "PATCH /api/products/:id/restore — restore product",
+      "status": "FAIL",
+      "detail": "status 404 !== 200, success=false"
+    },
+    {
+      "name": "DELETE /api/products/:id — soft delete product",
+      "status": "FAIL",
+      "detail": "status 404 !== 200, success=false"
+    },
+    {
+      "name": "POST /api/products — validation: missing required fields",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/users/profile — get profile",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "PATCH /api/users/profile — update profile",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/users/orders — my orders (empty)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/cart — get cart (empty)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/cart/items — add to cart",
+      "status": "FAIL",
+      "detail": "status 400 !== 200, success=false"
+    },
+    {
+      "name": "PATCH /api/cart/items/:productId — update cart item",
+      "status": "FAIL",
+      "detail": "status 404 !== 200, success=false"
+    },
+    {
+      "name": "DELETE /api/cart/items/:productId — remove cart item",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "DELETE /api/cart — clear cart",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/orders — place order requires cart items",
+      "status": "PASS",
+      "detail": "status=400"
+    },
+    {
+      "name": "GET /api/orders/my — my orders list",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/reviews — submit review",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/users — customer cannot list users",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/dashboard — customer forbidden",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/users — list users",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/users/profile — admin can get own profile",
+      "status": "FAIL",
+      "detail": "status 403 !== 200, success=false, data field missing"
+    },
+    {
+      "name": "POST /api/users — create customer by admin",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/users/:id — get user by id",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "PATCH /api/users/:id — update user",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "PATCH /api/users/:id/deactivate — deactivate user",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "PATCH /api/users/:id/activate — reactivate user",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "DELETE /api/users/:id — soft delete user",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/orders — list all orders",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/orders/admin — create order for customer",
+      "status": "FAIL",
+      "detail": "status 400 !== 201, success=false"
+    },
+    {
+      "name": "PATCH /api/inventory/adjust — adjust stock",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/inventory/history — inventory history",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/inventory/report — inventory report",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/inventory/alerts — low stock alerts",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/dashboard — dashboard stats",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/reports/sales — sales report",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/reports/revenue — revenue report",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/reports/profit — profit report",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/reports/top-products — top products",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/reports/least-products — least products",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/reports/top-customers — top customers",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/reports/best-categories — best categories",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/reports/export — export report",
+      "status": "PASS",
+      "detail": "status=400"
+    },
+    {
+      "name": "GET /api/followups — list follow-ups",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/followups — check data",
+      "status": "PASS",
+      "detail": "follow-ups: 0"
+    },
+    {
+      "name": "GET /api/notifications — list notifications",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/notifications — check data",
+      "status": "PASS",
+      "detail": "notifications: 0"
+    },
+    {
+      "name": "PATCH /api/notifications/read-all — mark all read",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/activities — list activity logs",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/search — global search",
+      "status": "PASS",
+      "detail": "status=400"
+    },
+    {
+      "name": "GET /api/reviews — admin list reviews",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/users — no token = 401",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "GET /api/dashboard — no token = 401",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "POST /api/products — no token = 401",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

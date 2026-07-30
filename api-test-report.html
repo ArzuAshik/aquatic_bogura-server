@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Test Report — Aquatic Bogura</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #1a1a2e; padding: 2rem; }
+  h1 { font-size: 1.8rem; margin-bottom: .5rem; }
+  .meta { color: #666; font-size: .9rem; margin-bottom: 2rem; }
+  .summary { display: flex; gap: 1.5rem; margin-bottom: 2rem; }
+  .summary-card { background: #fff; border-radius: 8px; padding: 1.2rem 1.8rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); min-width: 100px; text-align: center; }
+  .summary-card .num { font-size: 2rem; font-weight: 700; }
+  .summary-card .label { font-size: .8rem; text-transform: uppercase; color: #666; letter-spacing: .5px; }
+  .pass .num { color: #22c55e; }
+  .fail .num { color: #ef4444; }
+  .skip .num { color: #f59e0b; }
+  .total .num { color: #6366f1; }
+  .pass-bar { background: #22c55e; height: 8px; border-radius: 4px; transition: width .5s; }
+  .bar-container { background: #e5e7eb; border-radius: 4px; height: 8px; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  th { background: #1a1a2e; color: #fff; padding: .8rem 1rem; text-align: left; font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; }
+  td { padding: .7rem 1rem; border-bottom: 1px solid #f0f0f0; font-size: .9rem; }
+  tr:last-child td { border-bottom: none; }
+  .status { font-weight: 600; }
+  .pass .status { color: #22c55e; }
+  .fail .status { color: #ef4444; }
+  .skip .status { color: #f59e0b; }
+  .pass td { background: #f0fdf4; }
+  .fail td { background: #fef2f2; }
+  .skip td { background: #fffbeb; }
+  code { background: #f0f0f0; padding: .15rem .4rem; border-radius: 3px; font-size: .85rem; }
+  tr.pass code { background: #dcfce7; }
+  tr.fail code { background: #fee2e2; }
+  tr.skip code { background: #fef3c7; }
+</style>
+</head>
+<body>
+  <h1>🪸 Aquatic Bogura — API Test Report</h1>
+  <p class="meta">Generated: 2026-07-27T17:07:09.185Z | Server: http://localhost:5000</p>
+
+  <div class="summary">
+    <div class="summary-card total"><div class="num">74</div><div class="label">Total</div></div>
+    <div class="summary-card pass"><div class="num">65</div><div class="label">Passed</div></div>
+    <div class="summary-card fail"><div class="num">9</div><div class="label">Failed</div></div>
+    <div class="summary-card skip"><div class="num">0</div><div class="label">Skipped</div></div>
+  </div>
+
+  <div class="bar-container">
+    <div class="pass-bar" style="width: 88%"></div>
+  </div>
+
+  <table>
+    <thead><tr><th>#</th><th>Endpoint / Test</th><th>Status</th><th>Detail</th></tr></thead>
+    <tbody><tr class="pass">
+      <td>1</td>
+      <td><code>POST /api/auth/register — customer registration</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>2</td>
+      <td><code>POST /api/auth/login — customer login</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>3</td>
+      <td><code>GET /health — health check</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>4</td>
+      <td><code>GET /api/nonexistent — 404 handler</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>5</td>
+      <td><code>GET /api/categories — list categories</code></td>
+      <td class="status">PASS</td>
+      <td>7 categories</td>
+    </tr>
+<tr class="pass">
+      <td>6</td>
+      <td><code>GET /api/categories/:id — get category by id</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>7</td>
+      <td><code>GET /api/products — list products</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="fail">
+      <td>8</td>
+      <td><code>GET /api/products/:id — get product by id</code></td>
+      <td class="status">FAIL</td>
+      <td>no products found</td>
+    </tr>
+<tr class="pass">
+      <td>9</td>
+      <td><code>GET /api/reviews/product/:productId — public reviews</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>10</td>
+      <td><code>POST /api/auth/login — invalid creds fail</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>11</td>
+      <td><code>POST /api/auth/login — validation: missing fields</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>12</td>
+      <td><code>POST /api/auth/refresh-token — valid refresh</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>13</td>
+      <td><code>POST /api/auth/logout — logout</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>14</td>
+      <td><code>POST /api/auth/login — re-login after logout</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="fail">
+      <td>15</td>
+      <td><code>PATCH /api/auth/change-password — invalid old password</code></td>
+      <td class="status">FAIL</td>
+      <td>status 400 !== 401</td>
+    </tr>
+<tr class="pass">
+      <td>16</td>
+      <td><code>POST /api/categories — create category</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>17</td>
+      <td><code>PATCH /api/categories/:id — update category</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>18</td>
+      <td><code>PATCH /api/categories/:id/toggle — toggle category</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>19</td>
+      <td><code>DELETE /api/categories/:id — delete category</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="fail">
+      <td>20</td>
+      <td><code>PATCH /api/categories/reorder — reorder categories</code></td>
+      <td class="status">FAIL</td>
+      <td>status 400 !== 200, success=false</td>
+    </tr>
+<tr class="pass">
+      <td>21</td>
+      <td><code>POST /api/products — create product</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>22</td>
+      <td><code>PATCH /api/products/:id — update product</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>23</td>
+      <td><code>POST /api/products/:id/duplicate — duplicate product</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>24</td>
+      <td><code>PATCH /api/products/:id/toggle — toggle product</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="fail">
+      <td>25</td>
+      <td><code>PATCH /api/products/:id/restore — restore product</code></td>
+      <td class="status">FAIL</td>
+      <td>status 404 !== 200, success=false</td>
+    </tr>
+<tr class="fail">
+      <td>26</td>
+      <td><code>DELETE /api/products/:id — soft delete product</code></td>
+      <td class="status">FAIL</td>
+      <td>status 404 !== 200, success=false</td>
+    </tr>
+<tr class="pass">
+      <td>27</td>
+      <td><code>POST /api/products — validation: missing required fields</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>28</td>
+      <td><code>GET /api/users/profile — get profile</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>29</td>
+      <td><code>PATCH /api/users/profile — update profile</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>30</td>
+      <td><code>GET /api/users/orders — my orders (empty)</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>31</td>
+      <td><code>GET /api/cart — get cart (empty)</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="fail">
+      <td>32</td>
+      <td><code>POST /api/cart/items — add to cart</code></td>
+      <td class="status">FAIL</td>
+      <td>status 400 !== 200, success=false</td>
+    </tr>
+<tr class="fail">
+      <td>33</td>
+      <td><code>PATCH /api/cart/items/:productId — update cart item</code></td>
+      <td class="status">FAIL</td>
+      <td>status 404 !== 200, success=false</td>
+    </tr>
+<tr class="pass">
+      <td>34</td>
+      <td><code>DELETE /api/cart/items/:productId — remove cart item</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>35</td>
+      <td><code>DELETE /api/cart — clear cart</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>36</td>
+      <td><code>POST /api/orders — place order requires cart items</code></td>
+      <td class="status">PASS</td>
+      <td>status=400</td>
+    </tr>
+<tr class="pass">
+      <td>37</td>
+      <td><code>GET /api/orders/my — my orders list</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>38</td>
+      <td><code>POST /api/reviews — submit review</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>39</td>
+      <td><code>GET /api/users — customer cannot list users</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>40</td>
+      <td><code>GET /api/dashboard — customer forbidden</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>41</td>
+      <td><code>GET /api/users — list users</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="fail">
+      <td>42</td>
+      <td><code>GET /api/users/profile — admin can get own profile</code></td>
+      <td class="status">FAIL</td>
+      <td>status 403 !== 200, success=false, data field missing</td>
+    </tr>
+<tr class="pass">
+      <td>43</td>
+      <td><code>POST /api/users — create customer by admin</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>44</td>
+      <td><code>GET /api/users/:id — get user by id</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>45</td>
+      <td><code>PATCH /api/users/:id — update user</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>46</td>
+      <td><code>PATCH /api/users/:id/deactivate — deactivate user</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>47</td>
+      <td><code>PATCH /api/users/:id/activate — reactivate user</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>48</td>
+      <td><code>DELETE /api/users/:id — soft delete user</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>49</td>
+      <td><code>GET /api/orders — list all orders</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="fail">
+      <td>50</td>
+      <td><code>POST /api/orders/admin — create order for customer</code></td>
+      <td class="status">FAIL</td>
+      <td>status 400 !== 201, success=false</td>
+    </tr>
+<tr class="pass">
+      <td>51</td>
+      <td><code>PATCH /api/inventory/adjust — adjust stock</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>52</td>
+      <td><code>GET /api/inventory/history — inventory history</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>53</td>
+      <td><code>GET /api/inventory/report — inventory report</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>54</td>
+      <td><code>GET /api/inventory/alerts — low stock alerts</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>55</td>
+      <td><code>GET /api/dashboard — dashboard stats</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>56</td>
+      <td><code>GET /api/reports/sales — sales report</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>57</td>
+      <td><code>GET /api/reports/revenue — revenue report</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>58</td>
+      <td><code>GET /api/reports/profit — profit report</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>59</td>
+      <td><code>GET /api/reports/top-products — top products</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>60</td>
+      <td><code>GET /api/reports/least-products — least products</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>61</td>
+      <td><code>GET /api/reports/top-customers — top customers</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>62</td>
+      <td><code>GET /api/reports/best-categories — best categories</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>63</td>
+      <td><code>GET /api/reports/export — export report</code></td>
+      <td class="status">PASS</td>
+      <td>status=400</td>
+    </tr>
+<tr class="pass">
+      <td>64</td>
+      <td><code>GET /api/followups — list follow-ups</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>65</td>
+      <td><code>GET /api/followups — check data</code></td>
+      <td class="status">PASS</td>
+      <td>follow-ups: 0</td>
+    </tr>
+<tr class="pass">
+      <td>66</td>
+      <td><code>GET /api/notifications — list notifications</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>67</td>
+      <td><code>GET /api/notifications — check data</code></td>
+      <td class="status">PASS</td>
+      <td>notifications: 0</td>
+    </tr>
+<tr class="pass">
+      <td>68</td>
+      <td><code>PATCH /api/notifications/read-all — mark all read</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>69</td>
+      <td><code>GET /api/activities — list activity logs</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>70</td>
+      <td><code>GET /api/search — global search</code></td>
+      <td class="status">PASS</td>
+      <td>status=400</td>
+    </tr>
+<tr class="pass">
+      <td>71</td>
+      <td><code>GET /api/reviews — admin list reviews</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>72</td>
+      <td><code>GET /api/users — no token = 401</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>73</td>
+      <td><code>GET /api/dashboard — no token = 401</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr>
+<tr class="pass">
+      <td>74</td>
+      <td><code>POST /api/products — no token = 401</code></td>
+      <td class="status">PASS</td>
+      <td></td>
+    </tr></tbody>
+  </table>
+</body>
+</html>

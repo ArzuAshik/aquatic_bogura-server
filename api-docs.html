@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aquatic Bogura — API Reference</title>
+<style>
+  :root {
+    --primary: #0ea5e9;
+    --primary-dark: #0284c7;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --get: #22c55e;
+    --post: #3b82f6;
+    --patch: #f59e0b;
+    --delete: #ef4444;
+    --admin: #8b5cf6;
+    --customer: #0ea5e9;
+    --public: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+
+  /* Layout */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 280px; background: #1e293b; color: #fff; position: sticky; top: 0; height: 100vh; overflow-y: auto; flex-shrink: 0; }
+  .sidebar-header { padding: 1.5rem; border-bottom: 1px solid #334155; }
+  .sidebar-header h1 { font-size: 1.1rem; font-weight: 700; }
+  .sidebar-header p { font-size: .75rem; color: #94a3b8; margin-top: 4px; }
+  .sidebar-nav { padding: .75rem 0; }
+  .sidebar-nav a { display: block; padding: .5rem 1.5rem; color: #cbd5e1; text-decoration: none; font-size: .85rem; transition: all .15s; border-left: 3px solid transparent; }
+  .sidebar-nav a:hover, .sidebar-nav a.active { background: #334155; color: #fff; }
+  .sidebar-nav a.section { font-weight: 600; color: #94a3b8; font-size: .7rem; text-transform: uppercase; letter-spacing: .8px; padding-top: 1rem; }
+  .sidebar-nav a.section:hover { background: transparent; color: #94a3b8; }
+
+  .content { flex: 1; max-width: calc(100% - 280px); }
+  .content-inner { max-width: 960px; margin: 0 auto; padding: 2rem 2.5rem; }
+
+  /* Typography */
+  h2 { font-size: 1.6rem; font-weight: 700; margin: 2.5rem 0 1.5rem; padding-bottom: .5rem; border-bottom: 2px solid var(--border); }
+  h2:first-of-type { margin-top: 0; }
+  h3 { font-size: 1.1rem; font-weight: 600; margin: 2rem 0 1rem; }
+
+  /* Hero */
+  .hero { background: linear-gradient(135deg, #0ea5e9, #8b5cf6); color: #fff; border-radius: 12px; padding: 2rem 2.5rem; margin-bottom: 2rem; }
+  .hero h1 { font-size: 1.8rem; font-weight: 800; }
+  .hero p { margin-top: .5rem; opacity: .9; font-size: .95rem; }
+  .hero .url { display: inline-block; background: rgba(0,0,0,.2); padding: .3rem .8rem; border-radius: 6px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: .9rem; margin-top: .75rem; }
+  .hero .badge-row { margin-top: 1rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+  .badge { display: inline-block; padding: .2rem .6rem; border-radius: 4px; font-size: .75rem; font-weight: 600; }
+  .badge-node { background: #339933; }
+  .badge-express { background: #000; }
+  .badge-jwt { background: #ff5722; }
+  .badge-mongo { background: #47a248; }
+
+  /* Info boxes */
+  .info-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; }
+  .info-box h4 { font-size: .85rem; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); margin-bottom: .5rem; }
+  .info-box p, .info-box li { font-size: .9rem; line-height: 1.6; }
+  .info-box ul { padding-left: 1.2rem; }
+
+  /* Auth flow diagram */
+  .auth-flow { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; background: #1e293b; color: #fff; border-radius: 8px; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; font-size: .85rem; }
+  .auth-flow .step { background: #334155; padding: .4rem .8rem; border-radius: 6px; white-space: nowrap; }
+  .auth-flow .arrow { color: #64748b; }
+  .auth-flow .code { font-family: 'SF Mono', monospace; color: #38bdf8; }
+
+  /* Endpoint card */
+  .endpoint { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 1rem; overflow: hidden; }
+  .endpoint-header { display: flex; align-items: stretch; cursor: pointer; user-select: none; }
+  .endpoint-header:hover { background: #f1f5f9; }
+  .endpoint-method { display: flex; align-items: center; justify-content: center; min-width: 72px; font-weight: 700; font-size: .75rem; letter-spacing: .5px; color: #fff; padding: .75rem 1rem; text-align: center; }
+  .method-get .endpoint-method { background: var(--get); }
+  .method-post .endpoint-method { background: var(--post); }
+  .method-patch .endpoint-method { background: var(--patch); }
+  .method-delete .endpoint-method { background: var(--delete); }
+  .endpoint-path { flex: 1; padding: .75rem 1rem; font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace; font-size: .85rem; display: flex; align-items: center; }
+  .endpoint-meta { display: flex; align-items: center; gap: .5rem; padding: .5rem 1rem .5rem 0; flex-wrap: wrap; }
+  .role-badge { font-size: .7rem; font-weight: 600; padding: .15rem .5rem; border-radius: 4px; text-transform: uppercase; letter-spacing: .3px; }
+  .role-admin { background: #f3e8ff; color: #7c3aed; }
+  .role-customer { background: #e0f2fe; color: #0284c7; }
+  .role-public { background: #f1f5f9; color: #64748b; }
+
+  .endpoint-body { display: none; padding: 0rem 1.5rem 1.5rem; border-top: 1px solid var(--border); }
+  .endpoint.open .endpoint-body { display: block; }
+
+  .section-label { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); margin: 1rem 0 .4rem; }
+  table.params { width: 100%; border-collapse: collapse; font-size: .85rem; margin-bottom: .75rem; }
+  table.params th { text-align: left; padding: .4rem .6rem; background: #f8fafc; border-bottom: 2px solid var(--border); font-size: .7rem; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted); }
+  table.params td { padding: .4rem .6rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  table.params .req { color: #ef4444; font-weight: 600; }
+  table.params .opt { color: var(--text-muted); }
+  table.params code { background: #f1f5f9; padding: .1rem .35rem; border-radius: 3px; font-size: .8rem; }
+  table.params .type { color: #6366f1; font-family: 'SF Mono', monospace; font-size: .8rem; }
+
+  pre.code-block { background: #1e293b; color: #e2e8f0; border-radius: 8px; padding: 1rem 1.2rem; font-size: .82rem; line-height: 1.5; overflow-x: auto; margin-bottom: .75rem; font-family: 'SF Mono', 'Fira Code', monospace; }
+  pre.code-block .comment { color: #64748b; }
+  pre.code-block .key { color: #38bdf8; }
+  pre.code-block .string { color: #a5f3fc; }
+  pre.code-block .null { color: #f472b6; }
+  pre.code-block .num { color: #fbbf24; }
+  pre.code-block .bool { color: #c084fc; }
+
+  /* Groups separator */
+  .group-divider { height: 1px; background: var(--border); margin: 2rem 0; }
+
+  /* Note callout */
+  .callout { border-left: 4px solid var(--primary); background: #f0f9ff; padding: .8rem 1rem; border-radius: 0 6px 6px 0; margin: .75rem 0; font-size: .85rem; }
+  .callout-warn { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout h5 { font-size: .8rem; margin-bottom: .2rem; }
+
+  /* Toggle icon */
+  .toggle-icon { display: flex; align-items: center; padding: 0 1rem; color: var(--text-muted); font-size: .8rem; transition: transform .2s; }
+  .endpoint.open .toggle-icon { transform: rotate(90deg); }
+
+  /* Tab for request/response */
+  .tabs { display: flex; gap: 2px; margin-bottom: 0; }
+  .tab { padding: .4rem 1rem; font-size: .78rem; font-weight: 600; background: #f1f5f9; border: none; cursor: pointer; border-radius: 6px 6px 0 0; color: var(--text-muted); }
+  .tab.active { background: #1e293b; color: #fff; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Status codes */
+  .status-codes { display: flex; gap: .4rem; flex-wrap: wrap; margin: .5rem 0; }
+  .sc { font-size: .75rem; padding: .15rem .5rem; border-radius: 4px; font-family: 'SF Mono', monospace; }
+  .sc-2xx { background: #dcfce7; color: #16a34a; }
+  .sc-4xx { background: #fef3c7; color: #d97706; }
+  .sc-5xx { background: #fee2e2; color: #dc2626; }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .content { max-width: 100%; }
+    .content-inner { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <h1>🪸 Aquatic Bogura</h1>
+    <p>API Reference v1.0.0</p>
+  </div>
+  <div class="sidebar-nav">
+    <a href="#overview" class="section">Getting Started</a>
+    <a href="#overview">Overview</a>
+    <a href="#auth">Authentication</a>
+    <a href="#responses">Response Format</a>
+    <a href="#errors">Error Handling</a>
+
+    <a href="#module-auth" class="section">Modules</a>
+    <a href="#module-auth">Auth</a>
+    <a href="#module-users">Users</a>
+    <a href="#module-categories">Categories</a>
+    <a href="#module-products">Products</a>
+    <a href="#module-cart">Cart</a>
+    <a href="#module-orders">Orders</a>
+    <a href="#module-reviews">Reviews</a>
+    <a href="#module-images">Images</a>
+    <a href="#module-inventory">Inventory</a>
+    <a href="#module-dashboard">Dashboard</a>
+    <a href="#module-reports">Reports</a>
+    <a href="#module-followups">Follow-ups</a>
+    <a href="#module-notifications">Notifications</a>
+    <a href="#module-activities">Activities</a>
+    <a href="#module-search">Search</a>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="content">
+<div class="content-inner">
+
+<!-- Hero -->
+<div class="hero" id="overview">
+  <h1>API Reference</h1>
+  <p>RESTful e-commerce backend for aquarium supplies. Express + MongoDB + JWT.</p>
+  <div class="url">BASE URL: http://localhost:5000/api</div>
+  <div class="badge-row">
+    <span class="badge badge-node">Node.js</span>
+    <span class="badge badge-express">Express</span>
+    <span class="badge badge-mongo">MongoDB</span>
+    <span class="badge badge-jwt">JWT</span>
+  </div>
+</div>
+
+<!-- Overview -->
+<div class="info-box">
+  <h4>Conventions</h4>
+  <ul>
+    <li>All API routes prefixed with <code>/api</code></li>
+    <li>Request bodies use <code>application/json</code> (except image upload — <code>multipart/form-data</code>)</li>
+    <li>Auth via <code>Bearer &lt;token&gt;</code> in <code>Authorization</code> header</li>
+    <li>Two roles: <span class="role-badge role-admin">admin</span> and <span class="role-badge role-customer">customer</span></li>
+    <li>Pagination: query params <code>page</code> (default 1), <code>limit</code> (default 20)</li>
+    <li>Soft-delete: records set <code>deletedAt</code> instead of being removed</li>
+  </ul>
+</div>
+
+<!-- Auth Flow -->
+<h3 id="auth">Authentication</h3>
+<div class="auth-flow">
+  <span class="step">1. POST /auth/login</span>
+  <span class="arrow">→</span>
+  <span class="step code">{ accessToken, refreshToken }</span>
+  <span class="arrow">→</span>
+  <span class="step">2. Attach <span class="code">Authorization: Bearer &lt;accessToken&gt;</span></span>
+  <span class="arrow">→</span>
+  <span class="step">3. Access expires → POST /auth/refresh-token</span>
+</div>
+
+<div class="info-box">
+  <h4>Token Details</h4>
+  <ul>
+    <li><strong>Access token</strong>: short-lived (default 15 min), carries <code>id</code> + <code>role</code></li>
+    <li><strong>Refresh token</strong>: long-lived (default 7 days), stored in DB</li>
+    <li>On logout, refresh token cleared from server</li>
+    <li>On password change, all sessions invalidated (refresh token cleared)</li>
+  </ul>
+</div>
+
+<!-- Response Format -->
+<h3 id="responses">Response Format</h3>
+<p>All responses (except file downloads and health check) follow this envelope:</p>
+<pre class="code-block">{
+  <span class="key">"success"</span>: <span class="bool">true</span>,          <span class="comment">// boolean</span>
+  <span class="key">"message"</span>: <span class="string">"..."</span>,         <span class="comment">// human-readable status</span>
+  <span class="key">"data"</span>: <span class="null">null</span>,             <span class="comment">// payload (object, array, or null)</span>
+  <span class="key">"meta"</span>: {                   <span class="comment">// pagination (only for paginated endpoints)</span>
+    <span class="key">"total"</span>: <span class="num">42</span>,
+    <span class="key">"page"</span>: <span class="num">1</span>,
+    <span class="key">"limit"</span>: <span class="num">20</span>,
+    <span class="key">"totalPages"</span>: <span class="num">3</span>,
+    <span class="key">"hasNextPage"</span>: <span class="bool">true</span>,
+    <span class="key">"hasPrevPage"</span>: <span class="bool">false</span>
+  }
+}</pre>
+
+<div class="info-box">
+  <h4>HTTP Status Codes</h4>
+  <div class="status-codes">
+    <span class="sc sc-2xx">200 OK</span>
+    <span class="sc sc-2xx">201 Created</span>
+    <span class="sc sc-2xx">204 No Content</span>
+    <span class="sc sc-4xx">400 Bad Request</span>
+    <span class="sc sc-4xx">401 Unauthorized</span>
+    <span class="sc sc-4xx">403 Forbidden</span>
+    <span class="sc sc-4xx">404 Not Found</span>
+    <span class="sc sc-4xx">409 Conflict</span>
+    <span class="sc sc-4xx">429 Too Many</span>
+  </div>
+</div>
+
+<!-- Error Handling -->
+<h3 id="errors">Error Handling</h3>
+<pre class="code-block">{
+  <span class="key">"success"</span>: <span class="bool">false</span>,
+  <span class="key">"message"</span>: <span class="string">"Product not found"</span>,
+  <span class="key">"data"</span>: <span class="null">null</span>
+}
+
+<span class="comment">// Validation errors (400):</span>
+{
+  <span class="key">"success"</span>: <span class="bool">false</span>,
+  <span class="key">"message"</span>: <span class="string">"Validation failed"</span>,
+  <span class="key">"data"</span>: [
+    { <span class="key">"field"</span>: <span class="string">"price"</span>, <span class="key">"message"</span>: <span class="string">"Price is required"</span> }
+  ]
+}</pre>
+
+<!-- ============================================================ -->
+<!-- AUTH MODULE -->
+<!-- ============================================================ -->
+<h2 id="module-auth">Auth</h2>
+<p>Registration, login, token management, password reset.</p>
+
+<div class="endpoint method-post" id="auth-register">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/auth/register</div>
+    <div class="endpoint-meta">
+      <span class="role-badge role-public">no auth</span>
+    </div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <div class="section-label">Request Body</div>
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>name</code></td><td class="type">string</td><td class="req">required</td><td>2–100 chars</td></tr>
+      <tr><td><code>email</code></td><td class="type">string</td><td class="req">required</td><td>Valid email</td></tr>
+      <tr><td><code>password</code></td><td class="type">string</td><td class="req">required</td><td>Min 6 chars</td></tr>
+      <tr><td><code>phone</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+    </table>
+    <div class="section-label">Response <span class="sc sc-2xx">201</span></div>
+    <pre class="code-block">{
+  <span class="key">"success"</span>: <span class="bool">true</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"user"</span>: { <span class="key">"id"</span>: <span class="string">"..."</span>, <span class="key">"name"</span>: <span class="string">"..."</span>, <span class="key">"email"</span>: <span class="string">"..."</span>, <span class="key">"phone"</span>: <span class="string">"..."</span>, <span class="key">"role"</span>: <span class="string">"customer"</span> },
+    <span class="key">"accessToken"</span>: <span class="string">"eyJ..."</span>,
+    <span class="key">"refreshToken"</span>: <span class="string">"eyJ..."</span>
+  }
+}</pre>
+    <div class="status-codes">
+      <span class="sc sc-2xx">201 Created</span>
+      <span class="sc sc-4xx">409 Email already registered</span>
+      <span class="sc sc-4xx">400 Validation error</span>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="auth-login">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/auth/login</div>
+    <div class="endpoint-meta"><span class="role-badge role-public">no auth</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>email</code></td><td class="type">string</td><td class="req">required</td><td></td></tr>
+      <tr><td><code>password</code></td><td class="type">string</td><td class="req">required</td><td></td></tr>
+    </table>
+    <p><strong>Response (200):</strong> Same shape as register — <code>{ user, accessToken, refreshToken }</code></p>
+    <div class="status-codes">
+      <span class="sc sc-2xx">200 OK</span>
+      <span class="sc sc-4xx">401 Invalid credentials</span>
+      <span class="sc sc-4xx">403 Account deactivated</span>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="auth-refresh">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/auth/refresh-token</div>
+    <div class="endpoint-meta"><span class="role-badge role-public">no auth</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>refreshToken</code></td><td class="type">string</td><td class="req">required</td><td>From login/register response</td></tr>
+    </table>
+    <p><strong>Response (200):</strong> <code>{ accessToken, refreshToken }</code></p>
+    <div class="status-codes"><span class="sc sc-2xx">200 OK</span><span class="sc sc-4xx">401 Invalid/expired</span></div>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="auth-logout">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/auth/logout</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">auth</span><span class="role-badge role-customer">auth</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Clears refresh token from server. Requires Bearer token in header.</p>
+    <p><strong>Response:</strong> <code>200 { success: true, data: null }</code></p>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="auth-change-pw">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/auth/change-password</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">auth</span><span class="role-badge role-customer">auth</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>currentPassword</code></td><td class="type">string</td><td class="req">required</td><td>Must match current</td></tr>
+      <tr><td><code>newPassword</code></td><td class="type">string</td><td class="req">required</td><td>Min 6 chars</td></tr>
+    </table>
+    <p>Invalidates all other sessions (refresh token cleared). Returns new token pair.</p>
+    <div class="status-codes"><span class="sc sc-2xx">200 OK</span><span class="sc sc-4xx">400 Wrong current password</span></div>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="auth-forgot-pw">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/auth/forgot-password</div>
+    <div class="endpoint-meta"><span class="role-badge role-public">no auth</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>email</code></td><td class="type">string</td><td class="req">required</td><td>If exists, reset token generated</td></tr>
+    </table>
+    <p><strong>Dev note:</strong> Returns <code>resetToken</code> in response. In production, send email instead.</p>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="auth-reset-pw">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/auth/reset-password</div>
+    <div class="endpoint-meta"><span class="role-badge role-public">no auth</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>token</code></td><td class="type">string</td><td class="req">required</td><td>From forgot-password</td></tr>
+      <tr><td><code>password</code></td><td class="type">string</td><td class="req">required</td><td>Min 6 chars</td></tr>
+    </table>
+    <p>Returns new token pair. Token expires after 1 hour.</p>
+  </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- USERS MODULE -->
+<!-- ============================================================ -->
+<h2 id="module-users">Users</h2>
+
+<div class="endpoint method-get" id="users-profile">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/users/profile</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Get current customer profile.</p>
+    <pre class="code-block">{
+  <span class="key">"data"</span>: {
+    <span class="key">"id"</span>: <span class="string">"..."</span>,
+    <span class="key">"name"</span>: <span class="string">"John"</span>,
+    <span class="key">"email"</span>: <span class="string">"john@email.com"</span>,
+    <span class="key">"phone"</span>: <span class="string">"017..."</span>,
+    <span class="key">"role"</span>: <span class="string">"customer"</span>,
+    <span class="key">"avatar"</span>: <span class="string">"..."</span>,
+    <span class="key">"status"</span>: <span class="string">"active"</span>,
+    <span class="key">"addresses"</span>: [],
+    <span class="key">"createdAt"</span>: <span class="string">"..."</span>,
+    <span class="key">"updatedAt"</span>: <span class="string">"..."</span>
+  }
+}</pre>
+    <div class="callout"><strong>Note:</strong> This endpoint requires <code>customer</code> role. Admin users should use <code>GET /api/users/:id</code> with their own ID.</div>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="users-update-profile">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/users/profile</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>name</code></td><td class="type">string</td><td class="opt">optional</td><td>2–100 chars</td></tr>
+      <tr><td><code>phone</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>avatar</code></td><td class="type">string</td><td class="opt">optional</td><td>URL string</td></tr>
+      <tr><td><code>addresses</code></td><td class="type">array</td><td class="opt">optional</td><td>Array of address objects</td></tr>
+      <tr><td><code>addresses[].label</code></td><td class="type">string</td><td class="opt">optional</td><td>e.g. "Home", "Office"</td></tr>
+      <tr><td><code>addresses[].street</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>addresses[].city</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>addresses[].state</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>addresses[].zip</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>addresses[].country</code></td><td class="type">string</td><td class="opt">optional</td><td>Defaults "Bangladesh"</td></tr>
+      <tr><td><code>addresses[].isDefault</code></td><td class="type">boolean</td><td class="opt">optional</td><td></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="users-my-orders">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/users/orders</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Alias for customer's own orders. Paginated.</p>
+    <table class="params"><tr><th>Param</th><th>Type</th><th></th><th>Default</th></tr>
+      <tr><td><code>page</code></td><td class="type">number</td><td class="opt">optional</td><td>1</td></tr>
+      <tr><td><code>limit</code></td><td class="type">number</td><td class="opt">optional</td><td>20</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="users-list">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/users</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params"><tr><th>Param</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>search</code></td><td class="type">string</td><td class="opt">optional</td><td>Searches name, email, phone</td></tr>
+      <tr><td><code>status</code></td><td class="type">string</td><td class="opt">optional</td><td><code>active</code> or <code>inactive</code></td></tr>
+      <tr><td><code>page</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 1</td></tr>
+      <tr><td><code>limit</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 20</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="users-create">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/users</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params"><tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>name</code></td><td class="type">string</td><td class="req">required</td><td>2–100 chars</td></tr>
+      <tr><td><code>email</code></td><td class="type">string</td><td class="req">required</td><td></td></tr>
+      <tr><td><code>password</code></td><td class="type">string</td><td class="req">required</td><td>Min 6</td></tr>
+      <tr><td><code>phone</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>role</code></td><td class="type">string</td><td class="opt">optional</td><td><code>customer</code> (default) or <code>admin</code></td></tr>
+      <tr><td><code>status</code></td><td class="type">string</td><td class="opt">optional</td><td><code>active</code> or <code>inactive</code></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="users-get">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/users/:id</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Get user by ID. Returns full profile.</p>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="users-update">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/users/:id</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params"><tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>name</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>email</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>phone</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>status</code></td><td class="type">string</td><td class="opt">optional</td><td><code>active</code> / <code>inactive</code></td></tr>
+      <tr><td><code>role</code></td><td class="type">string</td><td class="opt">optional</td><td><code>customer</code> / <code>admin</code></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-delete" id="users-delete">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">DELETE</div>
+    <div class="endpoint-path">/api/users/:id</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Soft-delete: sets <code>deletedAt</code> timestamp. User excluded from queries.</p>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="users-activate">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/users/:id/activate</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Set user status to <code>active</code>. No request body.</p>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="users-deactivate">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/users/:id/deactivate</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Set user status to <code>inactive</code>. Deactivated users cannot log in.</p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="users-customer-orders">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/users/:id/orders</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>List orders for a specific customer. Paginated (<code>page</code>, <code>limit</code>).</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CATEGORIES -->
+<!-- ============================================================ -->
+<h2 id="module-categories">Categories</h2>
+
+<div class="endpoint method-get" id="cats-list">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/categories</div>
+    <div class="endpoint-meta"><span class="role-badge role-public">public</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params"><tr><th>Param</th><th>Type</th><th></th><th>Default</th></tr>
+      <tr><td><code>status</code></td><td class="type">string</td><td class="opt">optional</td><td>"active" — filter by status</td></tr>
+      <tr><td><code>page</code></td><td class="type">number</td><td class="opt">optional</td><td>1</td></tr>
+      <tr><td><code>limit</code></td><td class="type">number</td><td class="opt">optional</td><td>50</td></tr>
+    </table>
+    <p>Sorted by <code>sortOrder</code> ascending, then <code>name</code> ascending. Response includes populated <code>parent</code> field.</p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="cats-get">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/categories/:id</div>
+    <div class="endpoint-meta"><span class="role-badge role-public">public</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="cats-create">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/categories</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params"><tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>name</code></td><td class="type">string</td><td class="req">required</td><td>Max 100 chars</td></tr>
+      <tr><td><code>description</code></td><td class="type">string</td><td class="opt">optional</td><td>Max 500</td></tr>
+      <tr><td><code>parent</code></td><td class="type">MongoId</td><td class="opt">optional</td><td>Parent category ID</td></tr>
+      <tr><td><code>sortOrder</code></td><td class="type">number</td><td class="opt">optional</td><td>Position in list</td></tr>
+      <tr><td><code>status</code></td><td class="type">string</td><td class="opt">optional</td><td><code>active</code> / <code>inactive</code></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="cats-update">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/categories/:id</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Same fields as create, all optional.</p>
+  </div>
+</div>
+
+<div class="endpoint method-delete" id="cats-delete">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">DELETE</div>
+    <div class="endpoint-path">/api/categories/:id</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <div class="callout callout-warn">Cannot delete a category that has associated products.</div>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="cats-reorder">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/categories/reorder</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params"><tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>items</code></td><td class="type">Array<{id, sortOrder}></td><td class="req">required</td><td>Array of <code>{id: "mongoId", sortOrder: number}</code></td></tr>
+    </table>
+    <pre class="code-block">{
+  <span class="key">"items"</span>: [
+    { <span class="key">"id"</span>: <span class="string">"..."</span>, <span class="key">"sortOrder"</span>: <span class="num">1</span> },
+    { <span class="key">"id"</span>: <span class="string">"..."</span>, <span class="key">"sortOrder"</span>: <span class="num">2</span> }
+  ]
+}</pre>
+    <div class="callout callout-warn"><strong>Known issue:</strong> Route conflicts with <code>PATCH /:id</code> — if you get a CastError on "reorder", the route needs to be moved before the <code>:id</code> route.</div>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="cats-toggle">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/categories/:id/toggle</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Toggles between <code>active</code> / <code>inactive</code>. No request body.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PRODUCTS -->
+<!-- ============================================================ -->
+<h2 id="module-products">Products</h2>
+
+<div class="endpoint method-get" id="prods-list">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/products</div>
+    <div class="endpoint-meta"><span class="role-badge role-public">public</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <div class="section-label">Query Parameters</div>
+    <table class="params">
+      <tr><th>Param</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>category</code></td><td class="type">MongoId</td><td class="opt">optional</td><td>Filter by category</td></tr>
+      <tr><td><code>brand</code></td><td class="type">string</td><td class="opt">optional</td><td>Case-insensitive regex match</td></tr>
+      <tr><td><code>minPrice</code></td><td class="type">number</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>maxPrice</code></td><td class="type">number</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>availability</code></td><td class="type">string</td><td class="opt">optional</td><td><code>inStock</code> or <code>outOfStock</code></td></tr>
+      <tr><td><code>search</code></td><td class="type">string</td><td class="opt">optional</td><td>MongoDB text search</td></tr>
+      <tr><td><code>status</code></td><td class="type">string</td><td class="opt">optional</td><td>Default <code>active</code></td></tr>
+      <tr><td><code>featured</code></td><td class="type">boolean</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>page</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 1</td></tr>
+      <tr><td><code>limit</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 20</td></tr>
+      <tr><td><code>sort</code></td><td class="type">string</td><td class="opt">optional</td><td>Default <code>-createdAt</code>. Prefix <code>-</code> for desc</td></tr>
+    </table>
+    <p>Populated: <code>category</code> (name, slug), <code>similarProducts</code>, <code>relatedProducts</code>, <code>replacementProduct</code></p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="prods-get">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/products/:id</div>
+    <div class="endpoint-meta"><span class="role-badge role-public">public</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="prods-create">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/products</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>name</code></td><td class="type">string</td><td class="req">required</td><td>Max 200</td></tr>
+      <tr><td><code>SKU</code></td><td class="type">string</td><td class="req">required</td><td>Unique</td></tr>
+      <tr><td><code>description</code></td><td class="type">string</td><td class="opt">optional</td><td>Max 5000</td></tr>
+      <tr><td><code>category</code></td><td class="type">MongoId</td><td class="req">required</td><td>Must exist</td></tr>
+      <tr><td><code>brand</code></td><td class="type">string</td><td class="opt">optional</td><td>Max 100</td></tr>
+      <tr><td><code>price</code></td><td class="type">number</td><td class="req">required</td><td>≥ 0</td></tr>
+      <tr><td><code>discountPrice</code></td><td class="type">number</td><td class="opt">optional</td><td>Must be less than price</td></tr>
+      <tr><td><code>costPrice</code></td><td class="type">number</td><td class="opt">optional</td><td>For profit calculations</td></tr>
+      <tr><td><code>stockQuantity</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 0</td></tr>
+      <tr><td><code>unit</code></td><td class="type">string</td><td class="opt">optional</td><td>Default "piece"</td></tr>
+      <tr><td><code>featured</code></td><td class="type">boolean</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>tags</code></td><td class="type">string[]</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>similarProducts</code></td><td class="type">MongoId[]</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>relatedProducts</code></td><td class="type">MongoId[]</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>replacementProduct</code></td><td class="type">MongoId</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>expectedConsumptionDays</code></td><td class="type">number</td><td class="opt">optional</td><td>For follow-up reminders</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="prods-update">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/products/:id</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Same fields as create, all optional.</p>
+  </div>
+</div>
+
+<div class="endpoint method-delete" id="prods-delete">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">DELETE</div>
+    <div class="endpoint-path">/api/products/:id</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Soft delete — sets <code>deletedAt</code> + status <code>deleted</code>.</p>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="prods-restore">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/products/:id/restore</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Restores soft-deleted product: clears <code>deletedAt</code>, sets status <code>active</code>.</p>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="prods-duplicate">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/products/:id/duplicate</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Creates copy with "(Copy)" appended to name, new SKU.</p>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="prods-toggle">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/products/:id/toggle</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Toggles status <code>active</code> / <code>inactive</code>. Shows/hides from public listing.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CART -->
+<!-- ============================================================ -->
+<h2 id="module-cart">Cart</h2>
+
+<div class="endpoint method-get" id="cart-get">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/cart</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Returns cart with populated items. Auto-creates empty cart if none exists.</p>
+    <pre class="code-block">{
+  <span class="key">"data"</span>: {
+    <span class="key">"_id"</span>: <span class="string">"..."</span>,
+    <span class="key">"customer"</span>: <span class="string">"userId"</span>,
+    <span class="key">"items"</span>: [
+      {
+        <span class="key">"product"</span>: { <span class="comment">// populated Product</span>
+          <span class="key">"_id"</span>: <span class="string">"..."</span>,
+          <span class="key">"name"</span>: <span class="string">"Fish Food"</span>,
+          <span class="key">"slug"</span>: <span class="string">"fish-food"</span>,
+          <span class="key">"price"</span>: <span class="num">29.99</span>,
+          <span class="key">"discountPrice"</span>: <span class="num">24.99</span>,
+          <span class="key">"stockQuantity"</span>: <span class="num">50</span>,
+          <span class="key">"status"</span>: <span class="string">"active"</span>,
+          <span class="key">"images"</span>: [],
+          <span class="key">"thumbnail"</span>: <span class="string">"..."</span>
+        },
+        <span class="key">"quantity"</span>: <span class="num">2</span>,
+        <span class="key">"_id"</span>: <span class="string">"..."</span>
+      }
+    ]
+  }
+}</pre>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="cart-add">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/cart/items</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>productId</code></td><td class="type">MongoId</td><td class="req">required</td><td></td></tr>
+      <tr><td><code>quantity</code></td><td class="type">number</td><td class="req">required</td><td>≥ 1</td></tr>
+    </table>
+    <p>If product already in cart, adds to existing quantity. Validates stock.</p>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="cart-update">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/cart/items/:productId</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>quantity</code></td><td class="type">number</td><td class="req">required</td><td>≥ 1</td></tr>
+    </table>
+    <p>Sets exact quantity (not increment).</p>
+  </div>
+</div>
+
+<div class="endpoint method-delete" id="cart-remove">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">DELETE</div>
+    <div class="endpoint-path">/api/cart/items/:productId</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+</div>
+
+<div class="endpoint method-delete" id="cart-clear">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">DELETE</div>
+    <div class="endpoint-path">/api/cart</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Clears all items from cart.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ORDERS -->
+<!-- ============================================================ -->
+<h2 id="module-orders">Orders</h2>
+
+<div class="endpoint method-post" id="orders-create">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/orders</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Places order from current cart items. Cart is cleared after success. Creates admin notification.</p>
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>shippingAddress</code></td><td class="type">object</td><td class="opt">optional</td><td>{ street, city, state, zip, country }</td></tr>
+      <tr><td><code>paymentMethod</code></td><td class="type">string</td><td class="opt">optional</td><td>Default "cash"</td></tr>
+      <tr><td><code>notes</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="orders-my">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/orders/my</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Customer's own orders. Paginated (<code>page</code>, <code>limit</code>). Sorted by newest first.</p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="orders-get">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/orders/:id</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">auth</span><span class="role-badge role-admin">auth</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Customer sees own orders only. Admin sees any. Populates customer + product info.</p>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="orders-cancel">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/orders/:id/cancel</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Customer cancels own order. Only allowed if status is <code>pending</code>. Restores stock.</p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="orders-list-admin">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/orders</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Param</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>status</code></td><td class="type">string</td><td class="opt">optional</td><td>Filter by status</td></tr>
+      <tr><td><code>customerId</code></td><td class="type">MongoId</td><td class="opt">optional</td><td>Filter by customer</td></tr>
+      <tr><td><code>startDate</code></td><td class="type">ISO date</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>endDate</code></td><td class="type">ISO date</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>search</code></td><td class="type">string</td><td class="opt">optional</td><td>Searches orderNumber</td></tr>
+      <tr><td><code>page</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 1</td></tr>
+      <tr><td><code>limit</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 20</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="orders-admin-create">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/orders/admin</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>customerId</code></td><td class="type">MongoId</td><td class="req">required</td><td></td></tr>
+      <tr><td><code>items</code></td><td class="type">Array</td><td class="req">required</td><td>Min 1</td></tr>
+      <tr><td><code>items[].productId</code></td><td class="type">MongoId</td><td class="req">required</td><td></td></tr>
+      <tr><td><code>items[].quantity</code></td><td class="type">number</td><td class="req">required</td><td>≥ 1</td></tr>
+      <tr><td><code>shippingAddress</code></td><td class="type">object</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>paymentMethod</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>notes</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="orders-status">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/orders/:id/status</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>status</code></td><td class="type">string</td><td class="req">required</td><td>See state machine below</td></tr>
+    </table>
+    <div class="section-label">Order Status Flow</div>
+    <pre class="code-block"><span class="comment">// Valid transitions:</span>
+pending  → confirmed | cancelled
+confirmed → processing | cancelled
+processing → packed | cancelled
+packed → shipped
+shipped → delivered
+delivered → returned
+cancelled → (terminal)
+returned → (terminal)</pre>
+    <p><strong>Side effects:</strong></p>
+    <ul>
+      <li><code>confirmed</code> → reduces stock</li>
+      <li><code>cancelled</code> / <code>returned</code> → restores stock</li>
+      <li><code>delivered</code> → creates follow-up reminders for products with <code>expectedConsumptionDays</code></li>
+      <li>Status changes logged to ActivityLog</li>
+      <li>Cancellation creates admin notification</li>
+    </ul>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="orders-cancel-admin">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/orders/:id/cancel</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Admin cancel — broader than customer cancel. Allowed unless already <code>delivered</code>, <code>cancelled</code>, or <code>returned</code>. Restores stock, logs activity.</p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="orders-invoice">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/orders/:id/invoice</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Returns order data suitable for invoice display. Populates customer + address info.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- REVIEWS -->
+<!-- ============================================================ -->
+<h2 id="module-reviews">Reviews</h2>
+
+<div class="endpoint method-post" id="reviews-create">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/reviews</div>
+    <div class="endpoint-meta"><span class="role-badge role-customer">customer</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>product</code></td><td class="type">MongoId</td><td class="req">required</td><td></td></tr>
+      <tr><td><code>rating</code></td><td class="type">number</td><td class="req">required</td><td>1–5</td></tr>
+      <tr><td><code>title</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>comment</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+    </table>
+    <div class="callout">One review per customer per product. Returns 409 Conflict if duplicate.</div>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="reviews-public">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/reviews/product/:productId</div>
+    <div class="endpoint-meta"><span class="role-badge role-public">public</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Only returns <code>approved</code> reviews. Populated customer (name, avatar). Sorted newest first. Paginated.</p>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="reviews-status">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/reviews/:id/status</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>status</code></td><td class="type">string</td><td class="req">required</td><td>e.g. <code>approved</code>, <code>rejected</code></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="reviews-admin">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/reviews</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Param</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>status</code></td><td class="type">string</td><td class="opt">optional</td><td>Filter by approval status</td></tr>
+      <tr><td><code>product</code></td><td class="type">MongoId</td><td class="opt">optional</td><td>Filter by product</td></tr>
+      <tr><td><code>page</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 1</td></tr>
+      <tr><td><code>limit</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 50</td></tr>
+    </table>
+    <p>Returns all reviews (including pending/rejected). Populates customer (name, email) + product (name, slug).</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- IMAGES -->
+<!-- ============================================================ -->
+<h2 id="module-images">Images</h2>
+
+<div class="callout">Image upload uses <strong>multipart/form-data</strong>, not JSON. File limit 5 MB. Allowed: jpg, jpeg, png, webp. Max 5 files per request. Files saved to <code>/uploads/products/</code> with UUID filenames. Served statically at <code>GET /uploads/&lt;filename&gt;</code>.</div>
+
+<div class="endpoint method-post" id="images-upload">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">POST</div>
+    <div class="endpoint-path">/api/images/upload</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p><strong>Content-Type:</strong> <code>multipart/form-data</code></p>
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>images</code></td><td class="type">File[]</td><td class="req">required</td><td>Field name <code>images</code>, up to 5 files</td></tr>
+    </table>
+    <p><strong>Response (201):</strong> <code>{ data: [{ filename, url, path }] }</code></p>
+  </div>
+</div>
+
+<div class="endpoint method-delete" id="images-delete">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">DELETE</div>
+    <div class="endpoint-path">/api/images/:filename</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Deletes file from disk.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- INVENTORY -->
+<!-- ============================================================ -->
+<h2 id="module-inventory">Inventory</h2>
+
+<div class="endpoint method-patch" id="inv-adjust">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">PATCH</div>
+    <div class="endpoint-path">/api/inventory/adjust</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>productId</code></td><td class="type">MongoId</td><td class="req">required</td><td></td></tr>
+      <tr><td><code>quantity</code></td><td class="type">number</td><td class="req">required</td><td>Positive to add, negative to subtract</td></tr>
+      <tr><td><code>type</code></td><td class="type">string</td><td class="req">required</td><td><code>add</code> or <code>subtract</code></td></tr>
+      <tr><td><code>reason</code></td><td class="type">string</td><td class="req">required</td><td>e.g. "restock", "damage", "return"</td></tr>
+    </table>
+    <p>Logs adjustment to activity log with actor info.</p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="inv-history">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/inventory/history</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Param</th><th>Type</th><th></th><th>Default</th></tr>
+      <tr><td><code>productId</code></td><td class="type">MongoId</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>page</code></td><td class="type">number</td><td class="opt">optional</td><td>1</td></tr>
+      <tr><td><code>limit</code></td><td class="type">number</td><td class="opt">optional</td><td>50</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="inv-report">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/inventory/report</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Inventory stats: total products, total stock, total value, category breakdown.</p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="inv-alerts">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/inventory/alerts</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Low-stock alerts (stock ≤ 10). Returns products needing reorder.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- DASHBOARD -->
+<!-- ============================================================ -->
+<h2 id="module-dashboard">Dashboard</h2>
+
+<div class="endpoint method-get" id="dash-stats">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/dashboard</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <p>Returns aggregated dashboard data.</p>
+    <pre class="code-block">{
+  <span class="key">"data"</span>: {
+    <span class="key">"cards"</span>: {
+      <span class="key">"totalCustomers"</span>: <span class="num">42</span>,
+      <span class="key">"totalProducts"</span>: <span class="num">150</span>,
+      <span class="key">"totalOrders"</span>: <span class="num">300</span>,
+      <span class="key">"pendingOrders"</span>: <span class="num">12</span>,
+      <span class="key">"lowStockProducts"</span>: <span class="num">5</span>,
+      <span class="key">"todayOrders"</span>: <span class="num">8</span>,
+      <span class="key">"revenue"</span>: <span class="num">45000</span>,
+      <span class="key">"todayRevenue"</span>: <span class="num">1200</span>
+    },
+    <span class="key">"charts"</span>: {
+      <span class="key">"monthlySales"</span>: [{ <span class="key">"_id"</span>: <span class="string">"2026-01"</span>, <span class="key">"total"</span>: <span class="num">5000</span>, <span class="key">"count"</span>: <span class="num">30</span> }],
+      <span class="key">"orderTrend"</span>: [{ <span class="key">"_id"</span>: <span class="string">"2026-07-01"</span>, <span class="key">"count"</span>: <span class="num">10</span>, <span class="key">"revenue"</span>: <span class="num">500</span> }],
+      <span class="key">"revenueTrend"</span>: [{ <span class="key">"_id"</span>: <span class="string">"2026-01"</span>, <span class="key">"revenue"</span>: <span class="num">5000</span> }],
+      <span class="key">"categoryPerformance"</span>: [{ <span class="key">"_id"</span>: <span class="string">"catId"</span>, <span class="key">"categoryName"</span>: <span class="string">"Fish Food"</span>, <span class="key">"totalRevenue"</span>: <span class="num">15000</span>, <span class="key">"totalQuantity"</span>: <span class="num">200</span> }]
+    }
+  }
+}</pre>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- REPORTS -->
+<!-- ============================================================ -->
+<h2 id="module-reports">Reports</h2>
+<p>All report endpoints require <code>admin</code> role. Date range via <code>startDate</code> and <code>endDate</code> query params (ISO format).</p>
+
+<div class="endpoint method-get" id="reports-sales">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/reports/sales</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params"><tr><th>Param</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>period</code></td><td class="type">string</td><td class="opt">optional</td><td>"daily", "monthly", "yearly"</td></tr>
+      <tr><td><code>startDate</code></td><td class="type">string</td><td class="opt">optional</td><td>ISO date</td></tr>
+      <tr><td><code>endDate</code></td><td class="type">string</td><td class="opt">optional</td><td>ISO date</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="reports-revenue">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">GET</span>
+    <span class="endpoint-path">/api/reports/revenue</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Params: <code>startDate</code>, <code>endDate</code></p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="reports-profit">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">GET</span>
+    <span class="endpoint-path">/api/reports/profit</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Params: <code>startDate</code>, <code>endDate</code>. Uses <code>costPrice</code> vs <code>price</code> to calculate margin.</p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="reports-top-products">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">GET</span>
+    <span class="endpoint-path">/api/reports/top-products</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Params: <code>limit</code> (default 10), <code>startDate</code>, <code>endDate</code></p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="reports-least-products">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">GET</span>
+    <span class="endpoint-path">/api/reports/least-products</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Params: <code>limit</code> (default 10), <code>startDate</code>, <code>endDate</code></p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="reports-top-customers">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">GET</span>
+    <span class="endpoint-path">/api/reports/top-customers</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Params: <code>limit</code> (default 10), <code>startDate</code>, <code>endDate</code></p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="reports-best-cats">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">GET</span>
+    <span class="endpoint-path">/api/reports/best-categories</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Params: <code>startDate</code>, <code>endDate</code></p>
+  </div>
+</div>
+
+<div class="endpoint method-get" id="reports-export">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="endpoint-method">GET</div>
+    <div class="endpoint-path">/api/reports/export</div>
+    <div class="endpoint-meta"><span class="role-badge role-admin">admin</span></div>
+    <div class="toggle-icon">▸</div>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Param</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>type</code></td><td class="type">string</td><td class="opt">optional</td><td>Report type (default "sales")</td></tr>
+      <tr><td><code>format</code></td><td class="type">string</td><td class="opt">optional</td><td><code>csv</code> (default), <code>excel</code>, <code>pdf</code></td></tr>
+      <tr><td><code>startDate</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>endDate</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+    </table>
+    <p><strong>Note:</strong> Returns file download (Content-Disposition attachment), not JSON.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- FOLLOW-UPS -->
+<!-- ============================================================ -->
+<h2 id="module-followups">Follow-ups</h2>
+<p>Auto-generated when order is <code>delivered</code> for products with <code>expectedConsumptionDays</code>. Reminds when customer may need to reorder. Reminder offset: 10 days before expected finish (configurable via <code>REMINDER_OFFSET_DAYS</code>).</p>
+
+<div class="endpoint method-get" id="fu-list">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">GET</span>
+    <span class="endpoint-path">/api/followups</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Param</th><th>Type</th><th></th><th>Default</th></tr>
+      <tr><td><code>status</code></td><td class="type">string</td><td class="opt">optional</td><td></td></tr>
+      <tr><td><code>page</code></td><td class="type">number</td><td class="opt">optional</td><td>1</td></tr>
+      <tr><td><code>limit</code></td><td class="type">number</td><td class="opt">optional</td><td>20</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="fu-contact">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">PATCH</span>
+    <span class="endpoint-path">/api/followups/:id/contact</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Mark follow-up as contacted.</p>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="fu-snooze">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">PATCH</span>
+    <span class="endpoint-path">/api/followups/:id/snooze</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <table class="params"><tr><th>Field</th><th>Type</th><th></th><th>Default</th></tr>
+      <tr><td><code>days</code></td><td class="type">number</td><td class="opt">optional</td><td>7</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-post" id="fu-notes">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">POST</span>
+    <span class="endpoint-path">/api/followups/:id/notes</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <table class="params"><tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>text</code></td><td class="type">string</td><td class="req">required</td><td></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- NOTIFICATIONS -->
+<!-- ============================================================ -->
+<h2 id="module-notifications">Notifications</h2>
+<p>Auto-generated on new orders, cancellations, etc.</p>
+
+<div class="endpoint method-get" id="notif-list">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">GET</span>
+    <span class="endpoint-path">/api/notifications</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Param</th><th>Type</th><th></th><th>Default</th></tr>
+      <tr><td><code>read</code></td><td class="type">boolean</td><td class="opt">optional</td><td>Filter by read/unread</td></tr>
+      <tr><td><code>type</code></td><td class="type">string</td><td class="opt">optional</td><td>e.g. "newOrder", "cancelled"</td></tr>
+      <tr><td><code>page</code></td><td class="type">number</td><td class="opt">optional</td><td>1</td></tr>
+      <tr><td><code>limit</code></td><td class="type">number</td><td class="opt">optional</td><td>50</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="notif-read">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">PATCH</span>
+    <span class="endpoint-path">/api/notifications/:id/read</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+</div>
+
+<div class="endpoint method-patch" id="notif-read-all">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">PATCH</span>
+    <span class="endpoint-path">/api/notifications/read-all</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Marks all notifications as read. No body needed.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ACTIVITIES -->
+<!-- ============================================================ -->
+<h2 id="module-activities">Activities</h2>
+
+<div class="endpoint method-get" id="act-list">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">GET</span>
+    <span class="endpoint-path">/api/activities</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Param</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>action</code></td><td class="type">string</td><td class="opt">optional</td><td>e.g. "orderStatusChange"</td></tr>
+      <tr><td><code>actorId</code></td><td class="type">MongoId</td><td class="opt">optional</td><td>Who performed the action</td></tr>
+      <tr><td><code>targetId</code></td><td class="type">MongoId</td><td class="opt">optional</td><td>Target entity ID</td></tr>
+      <tr><td><code>page</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 1</td></tr>
+      <tr><td><code>limit</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 50</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SEARCH -->
+<!-- ============================================================ -->
+<h2 id="module-search">Search</h2>
+
+<div class="endpoint method-get" id="search-global">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">GET</span>
+    <span class="endpoint-path">/api/search</span>
+    <span class="endpoint-meta"><span class="role-badge role-admin">admin</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <table class="params">
+      <tr><th>Param</th><th>Type</th><th></th><th>Description</th></tr>
+      <tr><td><code>q</code></td><td class="type">string</td><td class="req">required</td><td>Search query</td></tr>
+      <tr><td><code>type</code></td><td class="type">string</td><td class="opt">optional</td><td><code>products</code>, <code>customers</code>, <code>orders</code>, <code>categories</code> — omit for all</td></tr>
+      <tr><td><code>page</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 1</td></tr>
+      <tr><td><code>limit</code></td><td class="type">number</td><td class="opt">optional</td><td>Default 20</td></tr>
+    </table>
+    <pre class="code-block">{
+  <span class="key">"data"</span>: {
+    <span class="key">"products"</span>: [...],
+    <span class="key">"customers"</span>: [...],
+    <span class="key">"orders"</span>: [...],
+    <span class="key">"categories"</span>: [...]
+  },
+  <span class="key">"meta"</span>: {
+    <span class="key">"total"</span>: <span class="num">5</span>,
+    <span class="key">"query"</span>: <span class="string">"test"</span>,
+    <span class="key">"page"</span>: <span class="num">1</span>
+  }
+}</pre>
+    <div class="callout callout-warn"><strong>Known issue:</strong> Searching <code>tags</code> array field with regex may cause CastError. Fix tracked in <code>search.service.js:24</code>.</div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Further Info -->
+<!-- ============================================================ -->
+<h2 id="health">Health Check</h2>
+
+<div class="endpoint method-get">
+  <div class="endpoint-header" onclick="this.parentElement.classList.toggle('open')">
+    <span class="endpoint-method">GET</span>
+    <span class="endpoint-path">/health</span>
+    <span class="endpoint-meta"><span class="role-badge role-public">no auth</span></span>
+    <span class="toggle-icon">▸</span>
+  </div>
+  <div class="endpoint-body">
+    <p>Simple health check. Returns JSON (not wrapped in ApiResponse envelope).</p>
+    <pre class="code-block">{ <span class="key">"success"</span>: <span class="bool">true</span>, <span class="key">"message"</span>: <span class="string">"Server is running"</span>, <span class="key">"data"</span>: <span class="null">null</span> }</pre>
+  </div>
+</div>
+
+<div class="callout" style="margin-top:2rem">
+  <h5>📁 Static Files</h5>
+  <p>Uploaded images served at <code>http://localhost:5000/uploads/&lt;filename&gt;</code> via Express static middleware.</p>
+</div>
+
+<div class="info-box" style="margin-top:2rem">
+  <h4>📋 Quick Reference</h4>
+  <table class="params">
+    <tr><th>Category</th><th>Endpoints</th></tr>
+    <tr><td>Auth</td><td>7 (register, login, refresh, logout, change-pw, forgot, reset)</td></tr>
+    <tr><td>Users</td><td>11 (profile CRUD, admin CRUD, activate/deactivate, orders)</td></tr>
+    <tr><td>Categories</td><td>7 (list, get, create, update, delete, reorder, toggle)</td></tr>
+    <tr><td>Products</td><td>8 (list, get, create, update, delete, restore, duplicate, toggle)</td></tr>
+    <tr><td>Cart</td><td>5 (get, add, update, remove, clear)</td></tr>
+    <tr><td>Orders</td><td>10 (place, my, get, cancel, list, admin-create, update, status, admin-cancel, invoice)</td></tr>
+    <tr><td>Reviews</td><td>4 (create, product-reviews, approve, admin-list)</td></tr>
+    <tr><td>Images</td><td>2 (upload, delete)</td></tr>
+    <tr><td>Inventory</td><td>4 (adjust, history, report, alerts)</td></tr>
+    <tr><td>Dashboard</td><td>1 (stats)</td></tr>
+    <tr><td>Reports</td><td>8 (sales, revenue, profit, top/least products, customers, categories, export)</td></tr>
+    <tr><td>Follow-ups</td><td>4 (list, contact, snooze, add-note)</td></tr>
+    <tr><td>Notifications</td><td>3 (list, read, read-all)</td></tr>
+    <tr><td>Activities</td><td>1 (list)</td></tr>
+    <tr><td>Search</td><td>1 (global search)</td></tr>
+    <tr><td>System</td><td>1 (health) + 1 (404 handler)</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>~78 endpoint variants</strong></td></tr>
+  </table>
+</div>
+
+</div><!-- /content-inner -->
+</div><!-- /content -->
+</div><!-- /layout -->
+</body>
+</html>

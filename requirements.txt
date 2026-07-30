@@ -1,0 +1,432 @@
+Technology
+## Runtime
+
+- Node.js
+
+## Framework
+
+- Express.js
+
+## Language
+
+- Javascript
+
+## Authentication
+
+- Better Auth
+
+## Database
+
+- MongoDB
+
+## ODM
+
+- Mongoose
+
+
+
+
+1. Authentication Module
+User Authentication
+User login
+Admin login
+JWT authentication
+Refresh token support
+Logout
+Password hashing using bcrypt
+Change password
+Forgot password (optional)
+Authorization
+
+Roles
+
+Admin
+Customer
+
+Protected routes using middleware.
+
+2. User Management Module
+Customer Features
+View own profile
+Update own profile
+Change password
+View own dashboard
+View order history
+Admin Features
+Create customer
+Update customer
+Deactivate customer
+Activate customer
+Delete customer (optional soft delete)
+View all customers
+Search customer
+Filter customer
+View customer profile
+View customer's complete purchase history
+3. Product Management Module
+
+Admin can
+
+Create product
+Update product
+Delete product
+Soft delete product
+Restore deleted product
+Duplicate product
+Enable/Disable product
+Product Information
+
+Each product should contain
+
+Name
+Slug
+SKU
+Description
+Category
+Brand
+Price
+Discount Price
+Cost Price
+Stock Quantity
+Unit
+Images
+Thumbnail
+Status
+Featured
+Tags
+Product Relationships
+
+Admin can define
+
+Similar Products
+
+Products with similar characteristics.
+
+Example
+
+Fish Food A
+
+Similar
+
+Fish Food B
+Fish Food C
+Related Products
+
+Cross-selling products.
+
+Example
+
+Fish Food
+
+Related
+
+Aquarium Filter
+Water Conditioner
+Fish Vitamins
+Replacement Product (Optional)
+
+If product becomes unavailable.
+
+4. Category Module
+
+Admin can
+
+Create category
+Update category
+Delete category
+Reorder categories
+Enable/Disable category
+5. Shopping Cart Module
+
+Customer can
+
+Add product
+Remove product
+Update quantity
+Clear cart
+View cart
+Calculate subtotal
+Calculate total
+
+Business Rules
+
+Cannot add inactive product
+Cannot add more than available stock
+6. Order Management Module
+
+Customer
+
+Place order
+Cancel pending order
+View order details
+View order history
+
+Admin
+
+Create order for customer
+Edit order
+Cancel order
+Update order status
+Print invoice
+View all orders
+Search orders
+
+Order Status
+
+Pending
+Confirmed
+Processing
+Packed
+Shipped
+Delivered
+Cancelled
+Returned
+7. Inventory Module
+
+Automatically
+
+Reduce stock after order confirmation
+Restore stock after cancellation
+Prevent negative stock
+
+Admin
+
+Adjust stock manually
+View stock history
+View inventory report
+
+Alerts
+
+Low stock
+Out of stock
+8. Sales Report Module
+
+Admin can view
+
+Daily Sales
+
+Weekly Sales
+
+Monthly Sales
+
+Yearly Sales
+
+Reports
+
+Revenue
+
+Profit (if cost price exists)
+
+Total Orders
+
+Average Order Value
+
+Top Selling Products
+
+Least Selling Products
+
+Top Customers
+
+Best Categories
+
+Export
+
+CSV
+
+Excel
+
+PDF (optional)
+
+9. Customer Follow-up Module
+
+This is one of the unique features of your project.
+
+Every product should have
+
+Expected Consumption Days
+
+Example
+
+Fish Food
+
+30 Days
+
+When an order is delivered
+
+System calculates
+
+Follow-up Date
+
+Delivery Date
+
++
+
+Expected Consumption Days
+
+-
+
+Reminder Offset
+
+Example
+
+Delivery Date
+
+June 1
+
+Consumption
+
+30 Days
+
+Reminder Offset
+
+10 Days
+
+Follow-up
+
+June 21
+
+Admin Dashboard
+
+Show
+
+Customers needing follow-up
+
+Information
+
+Customer Name
+Phone
+Ordered Product
+Quantity
+Purchase Date
+Expected Finish Date
+Days Remaining
+
+Actions
+
+Mark as contacted
+Snooze reminder
+Create follow-up note
+Create new order
+
+Future
+
+Send
+
+SMS
+Email
+WhatsApp
+10. Dashboard Module
+
+Admin Dashboard
+
+Cards
+
+Total Customers
+
+Total Products
+
+Total Orders
+
+Pending Orders
+
+Revenue
+
+Low Stock Products
+
+Today's Orders
+
+Today's Revenue
+
+Charts
+
+Monthly Sales
+
+Order Trend
+
+Revenue Trend
+
+Category Performance
+
+11. Search Module
+
+Products
+
+Customers
+
+Orders
+
+Categories
+
+Global Search
+
+12. Filtering Module
+
+Products
+
+Category
+Brand
+Price
+Availability
+
+Orders
+
+Status
+Customer
+Date
+
+Customers
+
+Active
+Inactive
+Total Orders
+13. Notification Module
+
+Internal notifications
+
+Examples
+
+Low Stock
+
+New Order
+
+Order Cancelled
+
+Follow-up Due
+
+Customer Registered
+
+14. Activity Log Module
+
+Store
+
+Login
+Product Update
+Price Change
+Order Status Change
+Stock Adjustment
+
+Useful for admin auditing.
+
+15. Image Management
+
+Upload product images
+
+Delete images
+
+Replace images
+
+Multiple images per product
+
+Thumbnail selection
+
+16. Database Collections
+Core Collections
+Users
+Products
+Categories
+Orders
+Supporting Collections
+Carts
+Reviews
+ActivityLogs
+Notifications

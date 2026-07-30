@@ -1,0 +1,52 @@
+const productService = require('../services/product.service');
+const asyncHandler = require('../utils/asyncHandler');
+const ApiResponse = require('../utils/ApiResponse');
+
+const create = asyncHandler(async (req, res) => {
+  const product = await productService.create(req.body);
+  ApiResponse.created(res, product, 'Product created');
+});
+
+const list = asyncHandler(async (req, res) => {
+  const { category, brand, minPrice, maxPrice, availability, search, status, featured, page, limit, sort } = req.query;
+  const result = await productService.list({
+    category, brand, minPrice, maxPrice, availability, search, status,
+    featured: featured !== undefined ? featured === 'true' : undefined,
+    page: parseInt(page) || 1,
+    limit: parseInt(limit) || 20,
+    sort,
+  });
+  ApiResponse.paginated(res, result.products, result.total, result.page, result.limit);
+});
+
+const getById = asyncHandler(async (req, res) => {
+  const product = await productService.getById(req.params.id);
+  ApiResponse.success(res, product);
+});
+
+const update = asyncHandler(async (req, res) => {
+  const product = await productService.update(req.params.id, req.body);
+  ApiResponse.success(res, product, 'Product updated');
+});
+
+const softDelete = asyncHandler(async (req, res) => {
+  await productService.softDelete(req.params.id);
+  ApiResponse.success(res, null, 'Product deleted');
+});
+
+const restore = asyncHandler(async (req, res) => {
+  const product = await productService.restore(req.params.id);
+  ApiResponse.success(res, product, 'Product restored');
+});
+
+const duplicate = asyncHandler(async (req, res) => {
+  const product = await productService.duplicate(req.params.id);
+  ApiResponse.created(res, product, 'Product duplicated');
+});
+
+const toggle = asyncHandler(async (req, res) => {
+  const product = await productService.toggle(req.params.id);
+  ApiResponse.success(res, product, `Product ${product.status === 'active' ? 'enabled' : 'disabled'}`);
+});
+
+module.exports = { create, list, getById, update, softDelete, restore, duplicate, toggle };
