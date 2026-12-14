@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Aquatic Bogura — Entity Relationship Diagram</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  :root { --ink:#0f172a; --mute:#64748b; --line:#8492a6; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { font-family: Inter, "SF Pro Text", "Segoe UI", system-ui, sans-serif; color:var(--ink);
+    background:#f4f6fb radial-gradient(#dde3ee 1px, transparent 1px) 0 0/18px 18px;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  #canvas { position:relative; margin:0 auto; transform-origin:0 0; }
+  /* title */
+  .title { position:absolute; left:34px; top:26px; display:flex; gap:14px; align-items:center; }
+  .logo { width:50px; height:50px; border-radius:14px; display:grid; place-items:center; color:#fff;
+    background:linear-gradient(145deg,#38bdf8,#0369a1); box-shadow:0 8px 18px -6px #0369a199, inset 0 1px 0 #ffffff66, inset 0 -5px 10px #0c4a6e55; }
+  .logo svg { width:26px; height:26px; filter:drop-shadow(0 2px 2px #0c4a6e88); }
+  .title h1 { line-height:1.15; margin:0; font-size:23px; letter-spacing:-.02em; }
+  .title p { margin:2px 0 0; color:var(--mute); font-size:13px; }
+  .meta { display:flex; gap:6px; margin-top:7px; }
+  .meta span { font-size:11.5px; padding:3px 9px; border-radius:999px; background:#fff; border:1px solid #e2e8f0; color:#334155; }
+  /* zones */
+  .zone { position:absolute; border-radius:22px; border:1.5px solid color-mix(in srgb, var(--hue) 28%, transparent);
+    background:linear-gradient(180deg, color-mix(in srgb, var(--soft) 92%, transparent), color-mix(in srgb, var(--soft) 55%, transparent)); }
+  .zone .zl { z-index:4; position:absolute; left:18px; top:-12px; padding:3px 12px 3px 9px; border-radius:999px; font-size:11px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase; color:var(--deep); background:#fff; border:1.5px solid color-mix(in srgb, var(--hue) 35%, transparent);
+    display:flex; align-items:center; gap:6px; }
+  .zone .zl i { width:7px; height:7px; border-radius:50%; background:var(--hue); box-shadow:0 0 0 3px color-mix(in srgb, var(--hue) 25%, transparent); }
+  /* cards */
+  .card { position:absolute; width:236px; background:#fff; border-radius:13px; overflow:hidden; z-index:2;
+    border:1px solid #e2e8f0; box-shadow:0 1px 1px #0f172a08, 0 3px 8px -2px #0f172a12, 0 14px 28px -12px color-mix(in srgb, var(--hue) 45%, transparent); }
+  .card header { display:flex; align-items:center; gap:10px; padding:9px 11px;
+    background:linear-gradient(135deg, var(--soft), #fff 85%); border-bottom:1px solid #eef2f7; position:relative; }
+  .card header::before { content:""; position:absolute; inset:0 0 auto 0; height:3px; background:linear-gradient(90deg, var(--hue), color-mix(in srgb, var(--hue) 30%, #fff)); }
+  .tile { width:32px; height:32px; border-radius:10px; display:grid; place-items:center; color:#fff; flex:none;
+    background:linear-gradient(150deg, color-mix(in srgb, var(--hue) 70%, #fff) 0%, var(--hue) 45%, var(--deep) 100%);
+    box-shadow:0 5px 12px -4px color-mix(in srgb, var(--hue) 75%, transparent), inset 0 1px 0 #ffffff80, inset 0 -4px 8px color-mix(in srgb, var(--deep) 55%, transparent); }
+  .tile svg { width:17px; height:17px; filter:drop-shadow(0 1.2px 1.2px color-mix(in srgb, var(--deep) 80%, #000)); }
+  .card h3 { margin:0; font-size:14.5px; letter-spacing:-.01em; line-height:1.15; }
+  .card code { font: 11px "JetBrains Mono", ui-monospace, monospace; color:var(--mute); }
+  .chip { margin-left:auto; font-size:10px; font-weight:600; padding:2px 7px; border-radius:999px; white-space:nowrap;
+    color:var(--deep); background:color-mix(in srgb, var(--hue) 12%, #fff); border:1px solid color-mix(in srgb, var(--hue) 30%, transparent); }
+  .rows { padding:2px 0 3px; }
+  .row { display:flex; align-items:center; gap:5px; padding:0 10px; height:20px; font-size:12px; }
+  .row + .row { border-top:1px solid #f1f5f9; }
+  .row.pkrow { background:linear-gradient(90deg, #fef9c3aa, transparent 70%); }
+  .row.hasnote .nm { text-decoration: underline dotted #cbd5e1; text-underline-offset:3px; }
+  .k { width:12px; height:12px; flex:none; }
+  .k.pk { color:#ca8a04; } .k.fk { color:#2563eb; } .k.emb { color:#7c3aed; }
+  .nm { font: 500 12px "JetBrains Mono", ui-monospace, monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ty { margin-left:auto; padding-left:6px; font: 11.5px "JetBrains Mono", ui-monospace, monospace; color:#7c8aa0; white-space:nowrap; }
+  .bdg { font-size:9px; font-weight:700; padding:1px 4px; border-radius:4px; letter-spacing:.03em; flex:none; }
+  .bdg.uq { color:#9333ea; background:#f3e8ff; } .bdg.idx { color:#0891b2; background:#cffafe; } .bdg.emb { color:#6d28d9; background:#ede9fe; }
+  /* embedded sections */
+  .embed { margin:4px 7px 5px; border:1.3px dashed #c4b5fd; border-radius:9px; background:linear-gradient(180deg,#faf7ff,#fff); overflow:hidden; }
+  .embed .row { padding:0 8px; }
+  .eh { display:flex; align-items:center; gap:6px; height:22px; padding:0 8px; background:#f3efff; border-bottom:1px solid #e9e3ff; }
+  .eh .nm { color:#5b21b6; font-weight:600; }
+  .et { display:flex; align-items:center; gap:3px; margin-left:auto; font: 10.5px "JetBrains Mono", ui-monospace, monospace; color:#7c3aed; }
+  .et svg { width:12px; height:12px; }
+  /* lines */
+  svg#wires { position:absolute; inset:0; z-index:1; overflow:visible; pointer-events:none; }
+  svg#labels { position:absolute; inset:0; z-index:3; overflow:visible; pointer-events:none; }
+  .wire { fill:none; stroke:var(--line); stroke-width:1.5; }
+  .wire.logical { stroke-dasharray:2 4.5; stroke-linecap:round; stroke-width:1.8; }
+  .halo { fill:none; stroke:#f4f6fb; stroke-width:5; opacity:.9; }
+  .lbl rect { fill:#fff; stroke:#dfe5ee; }
+  .lbl text { font: 600 10px Inter, system-ui, sans-serif; fill:#475569; }
+  /* legend */
+  .legend { position:absolute; z-index:2; width:236px; background:#fff; border:1px solid #e2e8f0; border-radius:13px; padding:12px 14px;
+    box-shadow:0 3px 8px -2px #0f172a12, 0 14px 28px -12px #0f172a26; font-size:11px; }
+  .legend h4 { margin:0 0 6px; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); }
+  .legend .li { display:flex; align-items:center; gap:8px; margin:4px 0; }
+  .legend .li svg.s { width:58px; height:18px; flex:none; overflow:visible; }
+  .legend hr { border:0; border-top:1px solid #eef2f7; margin:8px 0; }
+  .legend .demo { margin:0; border-radius:6px; flex:none; width:58px; height:16px; }
+  .foot { position:absolute; right:34px; font-size:10.5px; color:#94a3b8; }
+  @media print { body { background:#fff; height:auto !important; } #canvas { margin:0; transform:none !important; zoom:var(--ps); } }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-key-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-shopping-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol><symbol id="i-package-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6"/><path d="M16.76 3a2 2 0 0 1 1.8 1.1l2.23 4.479a2 2 0 0 1 .21.891V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.472a2 2 0 0 1 .211-.894L5.45 4.1A2 2 0 0 1 7.24 3z"/><path d="M3.054 9.013h17.893"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V7"/><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></symbol><symbol id="i-list-ordered" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/><path d="M4 4h1v5"/><path d="M4 9h2"/><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"/></symbol><symbol id="i-rotate-ccw-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol><symbol id="i-folder-tree" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M3 5a2 2 0 0 0 2 2h3"/><path d="M3 3v13a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol><symbol id="i-phone-call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2a9 9 0 0 1 9 9"/><path d="M13 6a5 5 0 0 1 5 5"/><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></symbol><symbol id="i-notebook-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></symbol><symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol><symbol id="i-workflow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-layers-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z"/><path d="m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845"/></symbol><marker id="line-one" markerWidth="22" markerHeight="18" refX="21" refY="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><g stroke="#8492a6" stroke-width="1.5"><path d="M0 9H21M12 3v12M16 3v12" fill="none"/></g></marker><marker id="line-zeroOne" markerWidth="22" markerHeight="18" refX="21" refY="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><g stroke="#8492a6" stroke-width="1.5"><path d="M0 9H21M16 3v12" fill="none"/><circle cx="7.5" cy="9" r="3.6" fill="#fff"/></g></marker><marker id="line-many" markerWidth="22" markerHeight="18" refX="21" refY="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><g stroke="#8492a6" stroke-width="1.5"><path d="M0 9H21M9 3v12M12 9L21 2.5M12 9L21 15.5" fill="none"/></g></marker><marker id="line-zeroMany" markerWidth="22" markerHeight="18" refX="21" refY="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><g stroke="#8492a6" stroke-width="1.5"><path d="M0 9H21M12 9L21 2.5M12 9L21 15.5" fill="none"/><circle cx="6" cy="9" r="3.6" fill="#fff"/></g></marker></defs></svg>
+
+<div id="canvas">
+  <div class="title">
+    <span class="logo"><svg><use href="#i-database"/></svg></span>
+    <div><h1>Aquatic Bogura<br>Entity Relationship Diagram</h1>
+      <p>MongoDB data model of the shop, admin dashboard and AI assistant</p>
+      <div class="meta"><span>MongoDB 7 · Mongoose</span><span>Better Auth</span><span>11 collections · 5 embedded</span><span>Crow's foot notation</span><span>14 Dec 2026</span></div>
+    </div>
+  </div>
+  <svg id="wires"></svg>
+  <article class="card" id="session" data-zone="identity" data-col="0" data-row="0"
+    style="--hue:#6366f1;--soft:#eef2ff;--deep:#4338ca">
+    <header><span class="tile"><svg><use href="#i-key-round"/></svg></span>
+      <div><h3>Session</h3><code>session</code></div>
+      <span class="chip">Better Auth</span>
+    </header><div class="rows"><div class="row pkrow" data-f="_id"><svg class="k pk"><use href="#i-key-round"/></svg>
+    <span class="nm">_id</span><span class="ty">ObjectId</span></div><div class="row" data-f="userId"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">userId</span><span class="ty">ObjectId</span></div><div class="row" data-f="token"><span class="k"></span>
+    <span class="nm">token</span><b class="bdg uq">UQ</b><span class="ty">string</span></div><div class="row" data-f="expiresAt"><span class="k"></span>
+    <span class="nm">expiresAt</span><span class="ty">Date</span></div><div class="row" data-f="ipAddress"><span class="k"></span>
+    <span class="nm">ipAddress</span><span class="ty">string</span></div><div class="row" data-f="userAgent"><span class="k"></span>
+    <span class="nm">userAgent</span><span class="ty">string</span></div></div></article>
+<article class="card" id="account" data-zone="identity" data-col="0" data-row="0"
+    style="--hue:#6366f1;--soft:#eef2ff;--deep:#4338ca">
+    <header><span class="tile"><svg><use href="#i-shield-check"/></svg></span>
+      <div><h3>Account</h3><code>account</code></div>
+      <span class="chip">Better Auth</span>
+    </header><div class="rows"><div class="row pkrow" data-f="_id"><svg class="k pk"><use href="#i-key-round"/></svg>
+    <span class="nm">_id</span><span class="ty">ObjectId</span></div><div class="row" data-f="userId"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">userId</span><span class="ty">ObjectId</span></div><div class="row hasnote" data-f="providerId" title="&quot;credential&quot;"><span class="k"></span>
+    <span class="nm">providerId</span><span class="ty">string</span></div><div class="row" data-f="accountId"><span class="k"></span>
+    <span class="nm">accountId</span><span class="ty">string</span></div><div class="row hasnote" data-f="password" title="scrypt hash"><span class="k"></span>
+    <span class="nm">password</span><span class="ty">string</span></div></div></article>
+<article class="card" id="user" data-zone="identity" data-col="1" data-row="0"
+    style="--hue:#6366f1;--soft:#eef2ff;--deep:#4338ca">
+    <header><span class="tile"><svg><use href="#i-user"/></svg></span>
+      <div><h3>User</h3><code>user</code></div>
+      <span class="chip">Better Auth</span>
+    </header><div class="rows"><div class="row pkrow" data-f="_id"><svg class="k pk"><use href="#i-key-round"/></svg>
+    <span class="nm">_id</span><span class="ty">ObjectId</span></div><div class="row" data-f="name"><span class="k"></span>
+    <span class="nm">name</span><span class="ty">string</span></div><div class="row" data-f="email"><span class="k"></span>
+    <span class="nm">email</span><b class="bdg uq">UQ</b><span class="ty">string</span></div><div class="row" data-f="emailVerified"><span class="k"></span>
+    <span class="nm">emailVerified</span><span class="ty">boolean</span></div><div class="row" data-f="phone"><span class="k"></span>
+    <span class="nm">phone</span><span class="ty">string</span></div><div class="row hasnote" data-f="role" title="admin · customer"><span class="k"></span>
+    <span class="nm">role</span><span class="ty">enum</span></div><div class="row hasnote" data-f="status" title="active · inactive"><span class="k"></span>
+    <span class="nm">status</span><span class="ty">enum</span></div><div class="row" data-f="addresses"><span class="k"></span>
+    <span class="nm">addresses</span><span class="ty">Address[]</span></div><div class="row hasnote" data-f="deletedAt" title="soft delete"><span class="k"></span>
+    <span class="nm">deletedAt</span><span class="ty">Date</span></div><div class="row" data-f="timestamps"><span class="k"></span>
+    <span class="nm">timestamps</span><span class="ty">Date</span></div></div></article>
+<article class="card" id="cart" data-zone="sales" data-col="2" data-row="0"
+    style="--hue:#10b981;--soft:#ecfdf5;--deep:#047857">
+    <header><span class="tile"><svg><use href="#i-shopping-cart"/></svg></span>
+      <div><h3>Cart</h3><code>carts</code></div>
+      
+    </header><div class="rows"><div class="row pkrow" data-f="_id"><svg class="k pk"><use href="#i-key-round"/></svg>
+    <span class="nm">_id</span><span class="ty">ObjectId</span></div><div class="row hasnote" data-f="customer" title="one cart per customer"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">customer</span><b class="bdg uq">UQ</b><span class="ty">ObjectId</span></div><div class="row" data-f="timestamps"><span class="k"></span>
+    <span class="nm">timestamps</span><span class="ty">Date</span></div>
+    <section class="embed" id="cartItem">
+      <div class="eh" title="CartItem[] — embedded sub-documents"><svg class="k emb"><use href="#i-layers-2"/></svg><span class="nm">items</span>
+        <span class="et"><svg><use href="#i-package-2"/></svg></span><b class="bdg emb">0..*</b></div>
+      <div class="row" data-f="product"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">product</span><span class="ty">ObjectId</span></div><div class="row hasnote" data-f="quantity" title="≥ 1"><span class="k"></span>
+    <span class="nm">quantity</span><span class="ty">number</span></div>
+    </section></div></article>
+<article class="card" id="counter" data-zone="sales" data-col="2" data-row="0"
+    style="--hue:#10b981;--soft:#ecfdf5;--deep:#047857">
+    <header><span class="tile"><svg><use href="#i-hash"/></svg></span>
+      <div><h3>Counter</h3><code>counters</code></div>
+      
+    </header><div class="rows"><div class="row pkrow" data-f="_id"><svg class="k pk"><use href="#i-key-round"/></svg>
+    <span class="nm">_id</span><span class="ty">ObjectId</span></div><div class="row hasnote" data-f="name" title="&quot;orderNumber&quot;"><span class="k"></span>
+    <span class="nm">name</span><b class="bdg uq">UQ</b><span class="ty">string</span></div><div class="row hasnote" data-f="seq" title="atomic $inc"><span class="k"></span>
+    <span class="nm">seq</span><span class="ty">number</span></div></div></article>
+<article class="card" id="order" data-zone="sales" data-col="3" data-row="0"
+    style="--hue:#10b981;--soft:#ecfdf5;--deep:#047857">
+    <header><span class="tile"><svg><use href="#i-receipt"/></svg></span>
+      <div><h3>Order</h3><code>orders</code></div>
+      
+    </header><div class="rows"><div class="row pkrow" data-f="_id"><svg class="k pk"><use href="#i-key-round"/></svg>
+    <span class="nm">_id</span><span class="ty">ObjectId</span></div><div class="row hasnote" data-f="orderNumber" title="ORD-000123"><span class="k"></span>
+    <span class="nm">orderNumber</span><b class="bdg uq">UQ</b><span class="ty">string</span></div><div class="row" data-f="customer"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">customer</span><span class="ty">ObjectId</span></div><div class="row" data-f="subtotal · discount"><span class="k"></span>
+    <span class="nm">subtotal · discount</span><span class="ty">number</span></div><div class="row hasnote" data-f="shipping · total" title="total = subtotal + shipping − discount"><span class="k"></span>
+    <span class="nm">shipping · total</span><span class="ty">number</span></div><div class="row hasnote" data-f="status" title="pending → confirmed → processing → packed → shipped → delivered · cancelled · returned"><span class="k"></span>
+    <span class="nm">status</span><span class="ty">enum</span></div><div class="row hasnote" data-f="shippingAddress" title="street · city · state · zip · country"><span class="k"></span>
+    <span class="nm">shippingAddress</span><span class="ty">object</span></div><div class="row" data-f="paymentMethod"><span class="k"></span>
+    <span class="nm">paymentMethod</span><span class="ty">string</span></div><div class="row hasnote" data-f="paymentStatus" title="pending · paid · refunded"><span class="k"></span>
+    <span class="nm">paymentStatus</span><span class="ty">enum</span></div><div class="row" data-f="notes"><span class="k"></span>
+    <span class="nm">notes</span><span class="ty">string</span></div><div class="row hasnote" data-f="placedAt…returnedAt" title="one timestamp per status"><span class="k"></span>
+    <span class="nm">placedAt…returnedAt</span><span class="ty">Date×8</span></div>
+    <section class="embed" id="orderItem">
+      <div class="eh" title="OrderItem[] — embedded sub-documents"><svg class="k emb"><use href="#i-layers-2"/></svg><span class="nm">items</span>
+        <span class="et"><svg><use href="#i-list-ordered"/></svg></span><b class="bdg emb">1..*</b></div>
+      <div class="row" data-f="product"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">product</span><span class="ty">ObjectId</span></div><div class="row hasnote" data-f="name · SKU" title="snapshot at purchase"><span class="k"></span>
+    <span class="nm">name · SKU</span><span class="ty">string</span></div><div class="row" data-f="quantity · total"><span class="k"></span>
+    <span class="nm">quantity · total</span><span class="ty">number</span></div><div class="row hasnote" data-f="price" title="list price at purchase"><span class="k"></span>
+    <span class="nm">price</span><span class="ty">number</span></div><div class="row hasnote" data-f="discountPrice" title="price paid"><span class="k"></span>
+    <span class="nm">discountPrice</span><span class="ty">number</span></div>
+    </section>
+    <section class="embed" id="statusEntry">
+      <div class="eh" title="StatusEntry[] — embedded sub-documents"><svg class="k emb"><use href="#i-layers-2"/></svg><span class="nm">statusHistory</span>
+        <span class="et"><svg><use href="#i-rotate-ccw-clock"/></svg></span><b class="bdg emb">1..*</b></div>
+      <div class="row" data-f="status · timestamp"><span class="k"></span>
+    <span class="nm">status · timestamp</span><span class="ty">string</span></div><div class="row hasnote" data-f="updatedBy" title="admin or customer"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">updatedBy</span><span class="ty">ObjectId</span></div>
+    </section></div></article>
+<article class="card" id="product" data-zone="catalog" data-col="0" data-row="1"
+    style="--hue:#f59e0b;--soft:#fffbeb;--deep:#b45309">
+    <header><span class="tile"><svg><use href="#i-package"/></svg></span>
+      <div><h3>Product</h3><code>products</code></div>
+      
+    </header><div class="rows"><div class="row pkrow" data-f="_id"><svg class="k pk"><use href="#i-key-round"/></svg>
+    <span class="nm">_id</span><span class="ty">ObjectId</span></div><div class="row" data-f="name"><span class="k"></span>
+    <span class="nm">name</span><span class="ty">string</span></div><div class="row" data-f="description"><span class="k"></span>
+    <span class="nm">description</span><span class="ty">string</span></div><div class="row" data-f="slug"><span class="k"></span>
+    <span class="nm">slug</span><b class="bdg uq">UQ</b><span class="ty">string</span></div><div class="row" data-f="SKU"><span class="k"></span>
+    <span class="nm">SKU</span><b class="bdg uq">UQ</b><span class="ty">string</span></div><div class="row" data-f="category"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">category</span><span class="ty">ObjectId</span></div><div class="row" data-f="brand · unit"><span class="k"></span>
+    <span class="nm">brand · unit</span><span class="ty">string</span></div><div class="row" data-f="price"><span class="k"></span>
+    <span class="nm">price</span><span class="ty">number</span></div><div class="row hasnote" data-f="discountPrice" title="must be &lt; price"><span class="k"></span>
+    <span class="nm">discountPrice</span><span class="ty">number</span></div><div class="row hasnote" data-f="costPrice" title="admin only"><span class="k"></span>
+    <span class="nm">costPrice</span><span class="ty">number</span></div><div class="row hasnote" data-f="stockQuantity" title="≥ 0"><span class="k"></span>
+    <span class="nm">stockQuantity</span><span class="ty">number</span></div><div class="row" data-f="soldCount"><span class="k"></span>
+    <span class="nm">soldCount</span><span class="ty">number</span></div><div class="row hasnote" data-f="images" title="base64 WebP"><span class="k"></span>
+    <span class="nm">images</span><span class="ty">string[]</span></div><div class="row" data-f="thumbnail"><span class="k"></span>
+    <span class="nm">thumbnail</span><span class="ty">string</span></div><div class="row hasnote" data-f="status" title="active · inactive · deleted"><span class="k"></span>
+    <span class="nm">status</span><span class="ty">enum</span></div><div class="row" data-f="featured"><span class="k"></span>
+    <span class="nm">featured</span><span class="ty">boolean</span></div><div class="row" data-f="tags"><span class="k"></span>
+    <span class="nm">tags</span><span class="ty">string[]</span></div><div class="row" data-f="similarProducts"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">similarProducts</span><span class="ty">ObjectId[]</span></div><div class="row" data-f="relatedProducts"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">relatedProducts</span><span class="ty">ObjectId[]</span></div><div class="row" data-f="replacementProduct"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">replacementProduct</span><span class="ty">ObjectId</span></div><div class="row hasnote" data-f="consumptionDays" title="expectedConsumptionDays: drives follow-ups"><span class="k"></span>
+    <span class="nm">consumptionDays</span><span class="ty">number</span></div><div class="row hasnote" data-f="deletedAt" title="soft delete"><span class="k"></span>
+    <span class="nm">deletedAt</span><span class="ty">Date</span></div></div></article>
+<article class="card" id="category" data-zone="catalog" data-col="1" data-row="1"
+    style="--hue:#f59e0b;--soft:#fffbeb;--deep:#b45309">
+    <header><span class="tile"><svg><use href="#i-folder-tree"/></svg></span>
+      <div><h3>Category</h3><code>categories</code></div>
+      
+    </header><div class="rows"><div class="row pkrow" data-f="_id"><svg class="k pk"><use href="#i-key-round"/></svg>
+    <span class="nm">_id</span><span class="ty">ObjectId</span></div><div class="row" data-f="name · description"><span class="k"></span>
+    <span class="nm">name · description</span><span class="ty">string</span></div><div class="row" data-f="slug"><span class="k"></span>
+    <span class="nm">slug</span><b class="bdg uq">UQ</b><span class="ty">string</span></div><div class="row" data-f="image"><span class="k"></span>
+    <span class="nm">image</span><span class="ty">string</span></div><div class="row hasnote" data-f="parent" title="null = top level"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">parent</span><span class="ty">ObjectId</span></div><div class="row" data-f="sortOrder"><span class="k"></span>
+    <span class="nm">sortOrder</span><span class="ty">number</span></div><div class="row hasnote" data-f="status" title="active · inactive"><span class="k"></span>
+    <span class="nm">status</span><span class="ty">enum</span></div></div></article>
+<article class="card" id="review" data-zone="catalog" data-col="1" data-row="1"
+    style="--hue:#f59e0b;--soft:#fffbeb;--deep:#b45309">
+    <header><span class="tile"><svg><use href="#i-star"/></svg></span>
+      <div><h3>Review</h3><code>reviews</code></div>
+      
+    </header><div class="rows"><div class="row pkrow" data-f="_id"><svg class="k pk"><use href="#i-key-round"/></svg>
+    <span class="nm">_id</span><span class="ty">ObjectId</span></div><div class="row" data-f="customer"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">customer</span><span class="ty">ObjectId</span></div><div class="row" data-f="product"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">product</span><span class="ty">ObjectId</span></div><div class="row hasnote" data-f="rating" title="1 – 5"><span class="k"></span>
+    <span class="nm">rating</span><span class="ty">number</span></div><div class="row" data-f="title · comment"><span class="k"></span>
+    <span class="nm">title · comment</span><span class="ty">string</span></div><div class="row hasnote" data-f="status" title="pending · approved · rejected"><span class="k"></span>
+    <span class="nm">status</span><span class="ty">enum</span></div><div class="row hasnote" data-f="customer+product" title="one review each; buyers only (delivered order)"><span class="k"></span>
+    <span class="nm">customer+product</span><b class="bdg uq">UQ</b><span class="ty">index</span></div></div></article>
+<article class="card" id="agentChat" data-zone="ai" data-col="3" data-row="1"
+    style="--hue:#8b5cf6;--soft:#f5f3ff;--deep:#6d28d9">
+    <header><span class="tile"><svg><use href="#i-bot"/></svg></span>
+      <div><h3>AgentChat</h3><code>agentchats</code></div>
+      
+    </header><div class="rows"><div class="row pkrow" data-f="_id"><svg class="k pk"><use href="#i-key-round"/></svg>
+    <span class="nm">_id</span><span class="ty">ObjectId</span></div><div class="row hasnote" data-f="owner" title="admin"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">owner</span><b class="bdg idx">IDX</b><span class="ty">ObjectId</span></div><div class="row" data-f="title"><span class="k"></span>
+    <span class="nm">title</span><span class="ty">string</span></div><div class="row hasnote" data-f="messages" title="DeepSeek chat format"><span class="k"></span>
+    <span class="nm">messages</span><span class="ty">Mixed[]</span></div><div class="row" data-f="timestamps"><span class="k"></span>
+    <span class="nm">timestamps</span><span class="ty">Date</span></div>
+    <section class="embed" id="agentAction">
+      <div class="eh" title="AgentAction[] — embedded sub-documents"><svg class="k emb"><use href="#i-layers-2"/></svg><span class="nm">actions</span>
+        <span class="et"><svg><use href="#i-workflow"/></svg></span><b class="bdg emb">0..*</b></div>
+      <div class="row" data-f="callId · name"><span class="k"></span>
+    <span class="nm">callId · name</span><span class="ty">string</span></div><div class="row hasnote" data-f="kind" title="read · change"><span class="k"></span>
+    <span class="nm">kind</span><span class="ty">enum</span></div><div class="row" data-f="changes"><span class="k"></span>
+    <span class="nm">changes</span><span class="ty">{field,from,to}[]</span></div><div class="row hasnote" data-f="args" title="the exact call that runs on approval"><span class="k"></span>
+    <span class="nm">args</span><span class="ty">Mixed</span></div><div class="row hasnote" data-f="status" title="pending · running · done · error · rejected"><span class="k"></span>
+    <span class="nm">status</span><span class="ty">enum</span></div><div class="row" data-f="result"><span class="k"></span>
+    <span class="nm">result</span><span class="ty">string</span></div>
+    </section></div></article>
+<article class="card" id="followup" data-zone="care" data-col="2" data-row="1"
+    style="--hue:#f43f5e;--soft:#fff1f2;--deep:#be123c">
+    <header><span class="tile"><svg><use href="#i-phone-call"/></svg></span>
+      <div><h3>FollowUp</h3><code>followups</code></div>
+      
+    </header><div class="rows"><div class="row pkrow" data-f="_id"><svg class="k pk"><use href="#i-key-round"/></svg>
+    <span class="nm">_id</span><span class="ty">ObjectId</span></div><div class="row" data-f="customer"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">customer</span><span class="ty">ObjectId</span></div><div class="row" data-f="order"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">order</span><span class="ty">ObjectId</span></div><div class="row" data-f="product"><svg class="k fk"><use href="#i-link"/></svg>
+    <span class="nm">product</span><span class="ty">ObjectId</span></div><div class="row" data-f="productSnapshot"><span class="k"></span>
+    <span class="nm">productSnapshot</span><span class="ty">object</span></div><div class="row" data-f="purchaseDate"><span class="k"></span>
+    <span class="nm">purchaseDate</span><span class="ty">Date</span></div><div class="row hasnote" data-f="expectedFinishDate" title="call the customer by"><span class="k"></span>
+    <span class="nm">expectedFinishDate</span><span class="ty">Date</span></div><div class="row" data-f="daysRemaining"><span class="k"></span>
+    <span class="nm">daysRemaining</span><span class="ty">number</span></div><div class="row hasnote" data-f="status" title="pending · contacted · snoozed"><span class="k"></span>
+    <span class="nm">status</span><span class="ty">enum</span></div><div class="row" data-f="contactedAt"><span class="k"></span>
+    <span class="nm">contactedAt</span><span class="ty">Date</span></div><div class="row" data-f="snoozedUntil"><span class="k"></span>
+    <span class="nm">snoozedUntil</span><span class="ty">Date</span></div>
+    <section class="embed" id="note">
+      <div class="eh" title="Note[] — embedded sub-documents"><svg class="k emb"><use href="#i-layers-2"/></svg><span class="nm">notes</span>
+        <span class="et"><svg><use href="#i-notebook-pen"/></svg></span><b class="bdg emb">0..*</b></div>
+      <div class="row" data-f="text · createdAt"><span class="k"></span>
+    <span class="nm">text · createdAt</span><span class="ty">string</span></div>
+    </section></div></article>
+  <svg id="labels"></svg>
+  <div class="legend" id="legend">
+    <h4>Cardinality</h4>
+    <div class="li"><svg class="s"><path d="M2 9H52" stroke="#8492a6" stroke-width="1.5" marker-end="url(#line-one)"/></svg>exactly one</div><div class="li"><svg class="s"><path d="M2 9H52" stroke="#8492a6" stroke-width="1.5" marker-end="url(#line-zeroOne)"/></svg>zero or one</div><div class="li"><svg class="s"><path d="M2 9H52" stroke="#8492a6" stroke-width="1.5" marker-end="url(#line-many)"/></svg>one or more</div><div class="li"><svg class="s"><path d="M2 9H52" stroke="#8492a6" stroke-width="1.5" marker-end="url(#line-zeroMany)"/></svg>zero or more</div>
+    <hr><h4>Notation</h4>
+    <div class="li"><svg class="s"><path d="M2 9H56" stroke="#8492a6" stroke-width="1.5"/></svg>reference (ObjectId)</div>
+    <div class="li"><svg class="s"><path d="M2 9H56" stroke="#8492a6" stroke-width="1.8" stroke-dasharray="2 4.5" stroke-linecap="round"/></svg>logical link, no key</div>
+    <div class="li"><span class="embed demo"></span>embedded sub-document</div>
+    <div class="li"><svg class="k pk"><use href="#i-key-round"/></svg>primary key &nbsp;<svg class="k fk"><use href="#i-link"/></svg>foreign key</div>
+    <div class="li"><b class="bdg uq">UQ</b> unique &nbsp;<b class="bdg idx">IDX</b> indexed</div>
+    <div class="li"><span style="font:500 11px 'JetBrains Mono',monospace;text-decoration:underline dotted #94a3b8;text-underline-offset:3px">field</span> has a note (hover in browser)</div>
+  </div>
+  <div class="foot" id="foot">Generated from aquatic_bogura-server/src/models · docs/er-diagram.build.mjs</div>
+</div>
+
+<script>
+const R = [["session","userId","user",null,"zeroMany","one","authenticates","ref"],["account","userId","user",null,"zeroMany","one","signs in with","ref"],["cart","customer","user",null,"zeroOne","one","owns","ref"],["cartItem","product","product",null,"zeroMany","one","refers to","ref"],["order","customer","user",null,"zeroMany","one","places","ref"],["orderItem","product","product",null,"zeroMany","one","snapshot of","ref"],["statusEntry","updatedBy","user",null,"zeroMany","zeroOne","changed by","ref"],["counter","seq","order","orderNumber","one","zeroMany","numbers","logical"],["product","category","category",null,"zeroMany","one","belongs to","ref"],["category","parent","category","_id","zeroMany","zeroOne","subcategory of","self"],["product","similarProducts","product","_id","zeroMany","zeroMany","similar · related","self"],["review","product","product",null,"zeroMany","one","rates","ref"],["review","customer","user",null,"zeroMany","one","writes","ref"],["followup","customer","user",null,"zeroMany","one","reminds","ref"],["followup","order","order",null,"zeroMany","one","created on delivery","ref"],["followup","product","product",null,"zeroMany","one","runs out","ref"],["agentChat","owner","user",null,"zeroMany","one","owned by","ref"]];
+const ZONES = {"identity":{"name":"Identity & Access","hue":"#6366f1","soft":"#eef2ff","deep":"#4338ca"},"sales":{"name":"Sales","hue":"#10b981","soft":"#ecfdf5","deep":"#047857"},"catalog":{"name":"Catalog","hue":"#f59e0b","soft":"#fffbeb","deep":"#b45309"},"care":{"name":"Customer Care","hue":"#f43f5e","soft":"#fff1f2","deep":"#be123c"},"ai":{"name":"AI Assistant","hue":"#8b5cf6","soft":"#f5f3ff","deep":"#6d28d9"}};
+const CARD_W = 236, GAP_X = 42, GAP_Y = 30, LEFT = 54, TOP = 196, ZPAD = 20, ROW_GAP = 90, COLS = 4;
+
+const canvas = document.getElementById('canvas');
+const cards = [...document.querySelectorAll('.card')];
+const colX = (c) => LEFT + c * (CARD_W + GAP_X);
+const place = (row, y0) => {
+  const cols = {};
+  cards.filter((c) => +c.dataset.row === row).forEach((c) => (cols[c.dataset.col] ||= []).push(c));
+  let bottom = y0;
+  for (const [col, list] of Object.entries(cols)) {
+    let y = y0;
+    for (const c of list) { c.style.left = colX(+col) + 'px'; c.style.top = y + 'px'; y += c.offsetHeight + GAP_Y; }
+    bottom = Math.max(bottom, y - GAP_Y);
+  }
+  return bottom;
+};
+const row0Bottom = place(0, TOP);
+const row1Top = row0Bottom + ROW_GAP;
+const row1Bottom = place(1, row1Top);
+const legend = document.getElementById('legend');
+const col3 = cards.filter((c) => c.dataset.row === '1' && c.dataset.col === '3');
+legend.style.left = colX(3) + 'px';
+legend.style.top = (Math.max(...col3.map((c) => c.offsetTop + c.offsetHeight)) + 44) + 'px';
+const W = colX(COLS) - GAP_X + LEFT;
+// A4 portrait is 210 × 297 mm: keep that shape; spare height goes between the two bands
+const contentH = Math.max(row1Bottom, legend.offsetTop + legend.offsetHeight) + 56;
+const H = Math.max(contentH, Math.round(W * 297 / 210));
+const spare = H - contentH;
+for (const el of [...cards.filter((c) => c.dataset.row === '1'), legend]) el.style.top = (el.offsetTop + spare * 0.75) + 'px';
+canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+// A4 landscape at 96 dpi = 1122.5 × 793.7 px
+canvas.style.setProperty('--ps', Math.min(793.7 / W, 1122.5 / H));
+document.getElementById('foot').style.top = (H - 30) + 'px';
+
+// absolute box of any element inside the canvas
+const cr = () => canvas.getBoundingClientRect();
+const box = (el) => { const r = el.getBoundingClientRect(), c = cr(); return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height }; };
+const node = (id) => document.getElementById(id);
+const outer = (id) => node(id).closest('.card');
+const fieldY = (id, f) => { const b = box(node(id).querySelector('[data-f="' + f + '"]')); return b.y + b.h / 2; };
+
+// zones
+for (const [key, z] of Object.entries(ZONES)) {
+  const bs = cards.filter((c) => c.dataset.zone === key).map(box);
+  const x1 = Math.min(...bs.map((b) => b.x)) - ZPAD, y1 = Math.min(...bs.map((b) => b.y)) - ZPAD - 6;
+  const x2 = Math.max(...bs.map((b) => b.x + b.w)) + ZPAD, y2 = Math.max(...bs.map((b) => b.y + b.h)) + ZPAD;
+  const d = document.createElement('div');
+  d.className = 'zone';
+  d.style.cssText = 'left:' + x1 + 'px;top:' + y1 + 'px;width:' + (x2 - x1) + 'px;height:' + (y2 - y1) + 'px;--hue:' + z.hue + ';--soft:' + z.soft + ';--deep:' + z.deep;
+  const tag = document.createElement('span'); tag.className = 'zl';
+  tag.append(document.createElement('i'), z.name);
+  d.append(tag);
+  canvas.prepend(d);
+}
+
+// wires
+const NS = 'http://www.w3.org/2000/svg';
+const wires = document.getElementById('wires'), labels = document.getElementById('labels');
+[wires, labels].forEach((s) => { s.setAttribute('width', W); s.setAttribute('height', H); });
+const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
+
+function sides(a, b) {
+  if (a.dataset.row !== b.dataset.row) return +a.dataset.row > +b.dataset.row ? ['t', 'b'] : ['b', 't'];
+  const A = box(a), B = box(b);
+  if (B.x >= A.x + A.w) return ['r', 'l'];
+  if (B.x + B.w <= A.x) return ['l', 'r'];
+  return B.y > A.y ? ['b', 't'] : ['t', 'b'];
+}
+const DIR = { r: [1, 0], l: [-1, 0], t: [0, -1], b: [0, 1] };
+
+const plans = R.filter((r) => r[7] !== 'self').map(([from, ff, to, tf, fe, te, label, kind]) => {
+  const [sa, sb] = sides(outer(from), outer(to));
+  return { from, ff, to, tf, fe, te, label, kind, sa, sb };
+});
+// parent ends spread along the parent's side, ordered by where each line comes from
+const slots = {};
+plans.forEach((p) => { if (!p.tf) (slots[p.to + p.sb] ||= []).push(p); });
+for (const list of Object.values(slots)) {
+  const vertical = list[0].sb === 'l' || list[0].sb === 'r';
+  list.sort((p, q) => vertical ? fieldY(p.from, p.ff) - fieldY(q.from, q.ff) : box(outer(p.from)).x - box(outer(q.from)).x);
+  list.forEach((p, i) => { p.slot = (i + 1) / (list.length + 1); });
+}
+function point(id, side, f, slot) {
+  const b = box(outer(id));
+  if (side === 'l' || side === 'r') return [side === 'r' ? b.x + b.w : b.x, f ? fieldY(id, f) : b.y + 50 + (b.h - 70) * slot];
+  return [f ? b.x + b.w / 2 : b.x + 34 + (b.w - 68) * slot, side === 'b' ? b.y + b.h : b.y];
+}
+
+const placed = [];
+const blockers = () => [...cards.map(box), box(legend)];
+function draw(d, kind, fe, te, label, mid) {
+  el('path', { d, class: 'halo' }, wires);
+  const p = el('path', { d, class: 'wire ' + (kind === 'logical' ? 'logical' : ''), 'marker-start': 'url(#line-' + fe + ')', 'marker-end': 'url(#line-' + te + ')' }, wires);
+  const g = el('g', { class: 'lbl' }, labels);
+  const t = el('text', { 'text-anchor': 'middle' }, g); t.textContent = label;
+  const w = t.getComputedTextLength() + 14, h = 16, len = p.getTotalLength(), bl = blockers();
+  const hits = (x, y) => [...placed, ...bl].some((r) => x - w / 2 < r.x + r.w + 3 && x + w / 2 > r.x - 3 && y - h / 2 < r.y + r.h + 3 && y + h / 2 > r.y - 3);
+  let pt = mid;
+  if (!pt) {
+    const tries = Array.from({ length: 37 }, (_, i) => 0.05 + i * 0.025).sort((a, b) => Math.abs(a - 0.5) - Math.abs(b - 0.5));
+    for (const f of tries) { const q = p.getPointAtLength(len * f); if (!hits(q.x, q.y)) { pt = q; break; } }
+    if (!pt) { // nowhere free: take the spot that covers the least
+      const cover = (x, y) => [...placed, ...bl].reduce((sum, r) => sum + Math.max(0, Math.min(x + w / 2, r.x + r.w) - Math.max(x - w / 2, r.x)) * Math.max(0, Math.min(y + h / 2, r.y + r.h) - Math.max(y - h / 2, r.y)), 0);
+      pt = tries.map((f) => p.getPointAtLength(len * f)).reduce((best, q) => (cover(q.x, q.y) < cover(best.x, best.y) ? q : best));
+    }
+  }
+  placed.push(pt.vertical ? { x: pt.x - h / 2, y: pt.y - w / 2, w: h, h: w } : { x: pt.x - w / 2, y: pt.y - h / 2, w, h });
+  t.setAttribute('x', pt.x); t.setAttribute('y', pt.y + 3.4);
+  g.insertBefore(el('rect', { x: pt.x - w / 2, y: pt.y - h / 2, width: w, height: h, rx: 8 }, g), t);
+  if (pt.vertical) g.setAttribute('transform', 'rotate(-90 ' + pt.x + ' ' + pt.y + ')');
+}
+
+for (const p of plans) {
+  const a = point(p.from, p.sa, p.ff, 0.5), b = point(p.to, p.sb, p.tf, p.slot ?? 0.5);
+  const da = DIR[p.sa], db = DIR[p.sb], L = 22;
+  const k = Math.max(50, Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.6);
+  const a2 = [a[0] + da[0] * L, a[1] + da[1] * L], b2 = [b[0] + db[0] * L, b[1] + db[1] * L];
+  draw('M' + a + ' L' + a2 + ' C' + [a2[0] + da[0] * k, a2[1] + da[1] * k] + ' ' + [b2[0] + db[0] * k, b2[1] + db[1] * k] + ' ' + b2 + ' L' + b, p.kind, p.fe, p.te, p.label);
+}
+// self references: loops on the card's right edge
+for (const [id, ff, , tf, fe, te, label] of R.filter((r) => r[7] === 'self')) {
+  const left = id === 'product', s = left ? -1 : 1;
+  const b = box(outer(id)), x = left ? b.x : b.x + b.w, y1 = fieldY(id, ff), y2 = fieldY(id, tf), out = 34;
+  draw('M' + x + ',' + y1 + ' L' + (x + s * 16) + ',' + y1 + ' C' + (x + s * out) + ',' + y1 + ' ' + (x + s * out) + ',' + y2 + ' ' + (x + s * 16) + ',' + y2 + ' L' + x + ',' + y2,
+    'ref', fe, te, label, { x: x + s * out, y: (y1 + y2) / 2, vertical: true });
+}
+
+// screen: shrink to fit the window width; print: fill the A4 page
+const fit = () => { const s = Math.min(1, innerWidth / W); canvas.style.transform = 'scale(' + s + ')'; document.body.style.height = H * s + 'px'; };
+if (!matchMedia('print').matches && !location.hash.includes('raw')) { fit(); addEventListener('resize', fit); }
+document.body.dataset.ready = '1'; document.body.dataset.w = W; document.body.dataset.h = H;
+</script>
+</body></html>

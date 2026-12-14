@@ -3,6 +3,9 @@
 Express + MongoDB API for the Aquatic Bogura shop. Login is handled by Better Auth in the
 client app; this server reads the same login cookie and the same database.
 
+Data model: [ER diagram](docs/er-diagram.pdf) (A4). Open `docs/er-diagram.html` for the
+interactive version. Rebuild after model changes: `node docs/er-diagram.build.mjs docs/er-diagram.html`.
+
 ## Run locally
 
 Needs Node 20+ and MongoDB.
