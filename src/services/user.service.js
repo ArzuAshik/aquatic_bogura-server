@@ -1,7 +1,32 @@
 const User = require('../models/User');
 const Order = require('../models/Order');
+const Cart = require('../models/Cart');
 const ApiError = require('../utils/ApiError');
+const mongoose = require('mongoose');
 const { getAuth } = require('../lib/auth');
+
+// Adds orderCount and totalSpent (paid orders only) to each customer.
+const withOrderStats = async (users) => {
+  const stats = await Order.aggregate([
+    { $match: { customer: { $in: users.map((u) => u._id) } } },
+    {
+      $group: {
+        _id: '$customer',
+        orderCount: { $sum: 1 },
+        totalSpent: { $sum: { $cond: [{ $in: ['$status', PAID_STATUSES] }, '$total', 0] } },
+      },
+    },
+  ]);
+  const byId = Object.fromEntries(stats.map((s) => [String(s._id), s]));
+  return users.map((u) => ({
+    ...u.toObject(),
+    orderCount: byId[String(u._id)]?.orderCount || 0,
+    totalSpent: byId[String(u._id)]?.totalSpent || 0,
+  }));
+};
+
+// Log the user out everywhere (Better Auth sessions live in the "session" collection).
+const revokeSessions = (userId) => mongoose.connection.collection('session').deleteMany({ userId: new mongoose.Types.ObjectId(String(userId)) });
 
 // Customer: own profile
 const getProfile = async (userId) => {
@@ -35,6 +60,39 @@ const myOrders = async (userId, { page = 1, limit = 20 } = {}) => {
   return { orders, total, page, limit };
 };
 
+const PAID_STATUSES = ['confirmed', 'processing', 'packed', 'shipped', 'delivered'];
+
+const dashboard = async (userId) => {
+  const [byStatus, recentOrders, cart] = await Promise.all([
+    Order.aggregate([
+      { $match: { customer: userId } },
+      { $group: { _id: '$status', count: { $sum: 1 }, total: { $sum: '$total' } } },
+    ]),
+    Order.find({ customer: userId })
+      .select('orderNumber status total createdAt')
+      .sort({ createdAt: -1 })
+      .limit(5),
+    Cart.findOne({ customer: userId }).select('items'),
+  ]);
+
+  const ordersByStatus = {};
+  let totalOrders = 0;
+  let totalSpent = 0;
+  for (const s of byStatus) {
+    ordersByStatus[s._id] = s.count;
+    totalOrders += s.count;
+    if (PAID_STATUSES.includes(s._id)) totalSpent += s.total;
+  }
+
+  return {
+    totalOrders,
+    totalSpent,
+    ordersByStatus,
+    recentOrders,
+    cartItemCount: cart ? cart.items.reduce((n, i) => n + i.quantity, 0) : 0,
+  };
+};
+
 // Admin: customer management
 const list = async ({ search, status, page = 1, limit = 20 } = {}) => {
   const filter = { role: 'customer', deletedAt: null };
@@ -53,7 +111,7 @@ const list = async ({ search, status, page = 1, limit = 20 } = {}) => {
     .skip((page - 1) * limit)
     .limit(limit);
 
-  return { users, total, page, limit };
+  return { users: await withOrderStats(users), total, page, limit };
 };
 
 const create = async (data) => {
@@ -91,7 +149,7 @@ const create = async (data) => {
 const getById = async (id) => {
   const user = await User.findOne({ _id: id, deletedAt: null });
   if (!user) throw ApiError.notFound('User not found');
-  return user;
+  return (await withOrderStats([user]))[0];
 };
 
 const update = async (id, data) => {
@@ -110,6 +168,7 @@ const softDelete = async (id) => {
   user.deletedAt = new Date();
   user.status = 'inactive';
   await user.save();
+  await revokeSessions(user._id);
   return user;
 };
 
@@ -127,6 +186,7 @@ const deactivate = async (id) => {
   if (user.role === 'admin') throw ApiError.badRequest('Cannot deactivate admin users');
   user.status = 'inactive';
   await user.save();
+  await revokeSessions(user._id);
   return user;
 };
 
@@ -141,6 +201,6 @@ const customerOrders = async (customerId, { page = 1, limit = 20 } = {}) => {
 };
 
 module.exports = {
-  getProfile, updateProfile, myOrders,
+  getProfile, updateProfile, myOrders, dashboard,
   list, create, getById, update, softDelete, activate, deactivate, customerOrders,
 };

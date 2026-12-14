@@ -12,6 +12,5 @@ router.post(
   upload.array('images', 5),
   imageController.upload
 );
-router.delete('/:filename', authenticate, authorize('admin'), imageController.deleteImage);
 
 module.exports = router;

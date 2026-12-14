@@ -5,10 +5,16 @@ const list = async ({ status, page = 1, limit = 20 } = {}) => {
   const filter = {};
   if (status) filter.status = status;
 
+  // Snooze is over: back to pending
+  await FollowUp.updateMany(
+    { status: 'snoozed', snoozedUntil: { $lte: new Date() } },
+    { $set: { status: 'pending' }, $unset: { snoozedUntil: 1 } }
+  );
+
   // Update daysRemaining before querying
   await FollowUp.updateMany(
     { status: 'pending', expectedFinishDate: { $ne: null } },
-    [{ $set: { daysRemaining: { $floor: { $divide: [{ $subtract: ['$expectedFinishDate', new Date()] }, 86400000] } } } }]
+    [{ $set: { daysRemaining: { $ceil: { $divide: [{ $subtract: ['$expectedFinishDate', new Date()] }, 86400000] } } } }]
   );
 
   const total = await FollowUp.countDocuments(filter);
@@ -47,7 +53,8 @@ const addNote = async (id, text) => {
   const followUp = await FollowUp.findById(id);
   if (!followUp) throw ApiError.notFound('Follow-up not found');
 
-  followUp.notes.push({ text, createdAt: new Date() });
+  if (!text?.trim()) throw ApiError.badRequest('Note text is required');
+  followUp.notes.push({ text: text.trim(), createdAt: new Date() });
   await followUp.save();
   return followUp;
 };

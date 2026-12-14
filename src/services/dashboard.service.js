@@ -1,6 +1,7 @@
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const User = require('../models/User');
+const reportService = require('./report.service');
 
 const getStats = async () => {
   const now = new Date();
@@ -14,7 +15,8 @@ const getStats = async () => {
       Product.countDocuments({ status: 'active', deletedAt: null }),
       Order.countDocuments(),
       Order.countDocuments({ status: 'pending' }),
-      Product.countDocuments({ stockQuantity: { $gt: 0, $lte: 10 }, status: 'active', deletedAt: null }),
+      // same rule as stock alerts: 10 or less, out of stock included
+      Product.countDocuments({ stockQuantity: { $lte: 10 }, status: 'active', deletedAt: null }),
       Order.aggregate([
         { $match: { status: { $in: ['delivered', 'confirmed', 'processing', 'packed', 'shipped'] } } },
         { $group: { _id: null, total: { $sum: '$total' } } },
@@ -55,6 +57,7 @@ const getStats = async () => {
     {
       $match: {
         createdAt: { $gte: last30Days },
+        status: { $nin: ['cancelled', 'returned'] },
       },
     },
     {
@@ -117,6 +120,8 @@ const getStats = async () => {
     { $sort: { totalRevenue: -1 } },
   ]);
 
+  const topProducts = await reportService.topProducts({ limit: 5 });
+
   return {
     cards: {
       totalCustomers,
@@ -133,6 +138,7 @@ const getStats = async () => {
       orderTrend,
       revenueTrend,
       categoryPerformance,
+      topProducts,
     },
   };
 };

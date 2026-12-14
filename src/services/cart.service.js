@@ -3,9 +3,15 @@ const Product = require('../models/Product');
 const ApiError = require('../utils/ApiError');
 
 const getCart = async (customerId) => {
-  let cart = await Cart.findOne({ customer: customerId }).populate('items.product', 'name slug price discountPrice stockQuantity status images thumbnail');
+  let cart = await Cart.findOne({ customer: customerId }).populate('items.product', 'name slug price discountPrice stockQuantity status thumbnail');
   if (!cart) {
     cart = await Cart.create({ customer: customerId, items: [] });
+  }
+  // populate gives null for deleted products: drop those lines
+  const kept = cart.items.filter((item) => item.product);
+  if (kept.length !== cart.items.length) {
+    cart.items = kept;
+    await cart.save();
   }
   return cart;
 };
@@ -38,7 +44,7 @@ const addItem = async (customerId, productId, quantity) => {
   }
 
   await cart.save();
-  await cart.populate('items.product', 'name slug price discountPrice stockQuantity status images thumbnail');
+  await cart.populate('items.product', 'name slug price discountPrice stockQuantity status thumbnail');
   return cart;
 };
 
@@ -59,7 +65,7 @@ const updateItem = async (customerId, productId, quantity) => {
 
   item.quantity = quantity;
   await cart.save();
-  await cart.populate('items.product', 'name slug price discountPrice stockQuantity status images thumbnail');
+  await cart.populate('items.product', 'name slug price discountPrice stockQuantity status thumbnail');
   return cart;
 };
 
@@ -71,7 +77,7 @@ const removeItem = async (customerId, productId) => {
     (i) => i.product.toString() !== productId
   );
   await cart.save();
-  await cart.populate('items.product', 'name slug price discountPrice stockQuantity status images thumbnail');
+  await cart.populate('items.product', 'name slug price discountPrice stockQuantity status thumbnail');
   return cart;
 };
 

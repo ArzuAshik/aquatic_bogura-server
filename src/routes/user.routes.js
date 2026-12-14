@@ -10,6 +10,7 @@ const router = Router();
 router.get('/profile', authenticate, authorize('customer'), userController.getProfile);
 router.patch('/profile', authenticate, authorize('customer'), validate(updateProfileVal), userController.updateProfile);
 router.get('/orders', authenticate, authorize('customer'), userController.myOrders);
+router.get('/dashboard', authenticate, authorize('customer'), userController.dashboard);
 
 // Admin routes
 router.get('/', authenticate, authorize('admin'), userController.list);

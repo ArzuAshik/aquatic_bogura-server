@@ -9,16 +9,17 @@ const errorHandler = (err, req, res, next) => {
   // Mongoose validation error
   if (err.name === 'ValidationError') {
     statusCode = 400;
-    const messages = Object.values(err.errors).map((e) => e.message);
     message = 'Validation failed';
-    details = messages;
+    details = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));
   }
 
   // Mongoose duplicate key
   if (err.code === 11000) {
     statusCode = 409;
-    const field = Object.keys(err.keyPattern)[0];
+    let field = Object.keys(err.keyPattern)[0];
+    if (field === 'slug') field = 'name'; // slug is made from the name
     message = `${field} already exists`;
+    details = [{ field, message: `This ${field} is already used` }];
   }
 
   // Mongoose cast error (invalid ObjectId)

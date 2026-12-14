@@ -13,6 +13,7 @@ const searchRoutes = require('./search.routes');
 const notificationRoutes = require('./notification.routes');
 const activityRoutes = require('./activity.routes');
 const reviewRoutes = require('./review.routes');
+const agentRoutes = require('./agent.routes');
 
 const router = Router();
 
@@ -30,5 +31,6 @@ router.use('/search', searchRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/activities', activityRoutes);
 router.use('/reviews', reviewRoutes);
+router.use('/agent', agentRoutes);
 
 module.exports = router;

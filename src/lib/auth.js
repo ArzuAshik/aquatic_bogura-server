@@ -2,7 +2,6 @@ const { betterAuth } = require('better-auth');
 const { mongodbAdapter } = require('better-auth/adapters/mongodb');
 const { toNodeHandler, fromNodeHeaders } = require('better-auth/node');
 const env = require('../config/env');
-const User = require('../models/User');
 
 let _auth = null;
 
@@ -25,6 +24,21 @@ function initAuth() {
       enabled: true,
       autoSignIn: true,
     },
+    databaseHooks: {
+      session: {
+        create: {
+          // Refuse login for deactivated or deleted accounts (same rule as the client's auth).
+          before: async (session) => {
+            const { ObjectId } = require('mongodb');
+            const { APIError } = require('better-auth/api');
+            const user = await db.collection('user').findOne({ _id: new ObjectId(String(session.userId)) });
+            if (user?.deletedAt || (user?.status && user.status !== 'active')) {
+              throw new APIError('FORBIDDEN', { message: 'This account is deactivated. Please contact the shop.' });
+            }
+          },
+        },
+      },
+    },
     user: {
       additionalFields: {
         phone: {
@@ -43,30 +57,6 @@ function initAuth() {
           required: true,
           defaultValue: 'active',
           input: false,
-        },
-      },
-    },
-    databaseHooks: {
-      user: {
-        create: {
-          after: async (user) => {
-            try {
-              const existing = await User.findOne({ authId: user.id });
-              if (!existing) {
-                await User.create({
-                  authId: user.id,
-                  name: user.name,
-                  email: user.email,
-                  phone: user.phone || '',
-                  role: user.role || 'customer',
-                  status: user.status || 'active',
-                  avatar: user.image || '',
-                });
-              }
-            } catch (err) {
-              console.error('User sync failed:', err.message);
-            }
-          },
         },
       },
     },

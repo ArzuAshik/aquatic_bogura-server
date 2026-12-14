@@ -13,6 +13,11 @@ const updateProfile = asyncHandler(async (req, res) => {
   ApiResponse.success(res, user, 'Profile updated');
 });
 
+const dashboard = asyncHandler(async (req, res) => {
+  const data = await userService.dashboard(req.user._id);
+  ApiResponse.success(res, data);
+});
+
 const myOrders = asyncHandler(async (req, res) => {
   const { page, limit } = req.query;
   const result = await userService.myOrders(req.user._id, {
@@ -73,6 +78,6 @@ const customerOrders = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
-  getProfile, updateProfile, myOrders,
+  getProfile, updateProfile, myOrders, dashboard,
   list, create, getById, update, softDelete, activate, deactivate, customerOrders,
 };

@@ -21,7 +21,7 @@ const globalSearch = async ({ q, type, page = 1, limit = 20 } = {}) => {
         { name: regex },
         { SKU: regex },
         { brand: regex },
-        { tags: { $in: [regex] } },
+        { tags: regex },
       ],
     };
     const [items, count] = await Promise.all([

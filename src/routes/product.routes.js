@@ -1,13 +1,13 @@
 const { Router } = require('express');
-const { authenticate, authorize } = require('../middleware/auth.middleware');
+const { authenticate, authorize, optionalAuth } = require('../middleware/auth.middleware');
 const { validate } = require('../validators/validate.middleware');
 const { create: createVal, update: updateVal } = require('../validators/product.validator');
 const productController = require('../controllers/product.controller');
 
 const router = Router();
 
-router.get('/', productController.list);
-router.get('/:id', productController.getById);
+router.get('/', optionalAuth, productController.list);
+router.get('/:id', optionalAuth, productController.getById);
 router.post('/', authenticate, authorize('admin'), validate(createVal), productController.create);
 router.patch('/:id', authenticate, authorize('admin'), validate(updateVal), productController.update);
 router.delete('/:id', authenticate, authorize('admin'), productController.softDelete);

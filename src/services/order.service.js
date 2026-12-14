@@ -1,6 +1,7 @@
 const Order = require('../models/Order');
 const Cart = require('../models/Cart');
 const Product = require('../models/Product');
+const User = require('../models/User');
 const FollowUp = require('../models/FollowUp');
 const Notification = require('../models/Notification');
 const ActivityLog = require('../models/ActivityLog');
@@ -19,8 +20,11 @@ const placeOrder = async (customerId, { shippingAddress, paymentMethod, notes } 
 
   for (const cartItem of cart.items) {
     const product = cartItem.product;
-    if (!product || product.status !== 'active') {
-      throw ApiError.badRequest(`"${product?.name || 'Product'}" is not available`);
+    if (!product) {
+      throw ApiError.badRequest('A product in your cart was removed from the shop. Remove it from your cart and try again.');
+    }
+    if (product.status !== 'active') {
+      throw ApiError.badRequest(`"${product.name}" is not available. Remove it from your cart and try again.`);
     }
     if (product.stockQuantity < cartItem.quantity) {
       throw ApiError.badRequest(`"${product.name}" only ${product.stockQuantity} in stock`);
@@ -68,9 +72,10 @@ const placeOrder = async (customerId, { shippingAddress, paymentMethod, notes } 
 };
 
 // Customer: list own orders
-const myOrders = async (customerId, { page = 1, limit = 20 } = {}) => {
-  const total = await Order.countDocuments({ customer: customerId });
-  const orders = await Order.find({ customer: customerId })
+const myOrders = async (customerId, { status, page = 1, limit = 20 } = {}) => {
+  const filter = { customer: customerId, ...(status && { status }) };
+  const total = await Order.countDocuments(filter);
+  const orders = await Order.find(filter)
     .sort({ createdAt: -1 })
     .skip((page - 1) * limit)
     .limit(limit);
@@ -82,9 +87,9 @@ const getById = async (id, user) => {
   const query = { _id: id };
   if (user.role === 'customer') query.customer = user._id;
 
-  const order = await Order.findById(query)
+  const order = await Order.findOne(query)
     .populate('customer', 'name email phone')
-    .populate('items.product', 'name slug images thumbnail');
+    .populate('items.product', 'name slug thumbnail');
   if (!order) throw ApiError.notFound('Order not found');
   return order;
 };
@@ -98,9 +103,8 @@ const cancelOwn = async (id, customerId) => {
   }
 
   order.status = 'cancelled';
+  order.$locals.actor = customerId;
   await order.save();
-
-  await handleStockRestore(order);
 
   return order;
 };
@@ -108,6 +112,8 @@ const cancelOwn = async (id, customerId) => {
 // Admin: create order for customer
 const createForCustomer = async (data) => {
   const { customerId, items: itemData, shippingAddress, paymentMethod, notes } = data;
+  const customer = await User.findOne({ _id: customerId, role: 'customer', deletedAt: null });
+  if (!customer) throw ApiError.notFound('Customer not found');
 
   const orderItems = [];
   let subtotal = 0;
@@ -152,14 +158,19 @@ const update = async (id, data) => {
   const order = await Order.findById(id);
   if (!order) throw ApiError.notFound('Order not found');
 
-  const allowedFields = ['items', 'shippingAddress', 'paymentMethod', 'notes', 'discount', 'shipping', 'status'];
+  // Status changes go through updateStatus so stock stays correct.
+  if (data.items !== undefined && order.status !== 'pending') {
+    throw ApiError.badRequest('Items can only be changed while the order is pending');
+  }
+
+  const allowedFields = ['items', 'shippingAddress', 'paymentMethod', 'notes', 'discount', 'shipping'];
   for (const key of allowedFields) {
     if (data[key] !== undefined) {
       if (key === 'items') {
         // Recalculate totals if items change
         let subtotal = 0;
         const updatedItems = data.items.map((item) => {
-          const total = (item.price || 0) * item.quantity;
+          const total = (item.discountPrice || item.price || 0) * item.quantity;
           subtotal += total;
           return {
             product: item.productId || item.product,
@@ -173,14 +184,12 @@ const update = async (id, data) => {
         });
         order.items = updatedItems;
         order.subtotal = subtotal;
-        order.total = subtotal + (order.shipping || 0) - (order.discount || 0);
-      } else if (key === 'status') {
-        order.status = data.status;
       } else {
         order[key] = data[key];
       }
     }
   }
+  order.total = order.subtotal + (order.shipping || 0) - (order.discount || 0);
 
   await order.save();
   return order;
@@ -209,16 +218,17 @@ const updateStatus = async (id, newStatus, adminId) => {
     throw ApiError.badRequest(`Cannot transition from ${oldStatus} to ${newStatus}`);
   }
 
-  order.status = newStatus;
-  await order.save();
-
-  // Stock management
-  if (newStatus === 'confirmed' && oldStatus !== 'confirmed') {
+  // Stock management (reduce first: fails without changing the order)
+  if (newStatus === 'confirmed') {
     await handleStockReduce(order);
   }
   if (['cancelled', 'returned'].includes(newStatus)) {
-    await handleStockRestore(order);
+    await handleStockRestore(order, oldStatus);
   }
+
+  order.status = newStatus;
+  order.$locals.actor = adminId; // recorded in statusHistory
+  await order.save();
 
   // Follow-up creation on delivery
   if (newStatus === 'delivered') {
@@ -259,9 +269,10 @@ const cancelByAdmin = async (id, adminId) => {
 
   const oldStatus = order.status;
   order.status = 'cancelled';
+  order.$locals.actor = adminId;
   await order.save();
 
-  await handleStockRestore(order);
+  await handleStockRestore(order, oldStatus);
 
   await ActivityLog.create({
     actor: adminId,
@@ -310,18 +321,33 @@ const getInvoice = async (id) => {
 
 // --- Stock helpers ---
 
+// Stock leaves the shelf on confirmation, so only these statuses hold it.
+const STOCK_HELD = ['confirmed', 'processing', 'packed', 'shipped', 'delivered'];
+
+// Conditional $inc so stock never goes negative; undo earlier items on failure.
 const handleStockReduce = async (order) => {
+  const done = [];
   for (const item of order.items) {
-    await Product.findByIdAndUpdate(item.product, {
-      $inc: { stockQuantity: -item.quantity },
-    });
+    const ok = await Product.findOneAndUpdate(
+      { _id: item.product, stockQuantity: { $gte: item.quantity } },
+      { $inc: { stockQuantity: -item.quantity, soldCount: item.quantity } }
+    );
+    if (!ok) {
+      for (const d of done) {
+        await Product.findByIdAndUpdate(d.product, { $inc: { stockQuantity: d.quantity, soldCount: -d.quantity } });
+      }
+      throw ApiError.badRequest(`Not enough stock for "${item.name}"`);
+    }
+    done.push(item);
   }
 };
 
-const handleStockRestore = async (order) => {
+// Only give stock back if confirmation took it.
+const handleStockRestore = async (order, fromStatus) => {
+  if (!STOCK_HELD.includes(fromStatus)) return;
   for (const item of order.items) {
     await Product.findByIdAndUpdate(item.product, {
-      $inc: { stockQuantity: item.quantity },
+      $inc: { stockQuantity: item.quantity, soldCount: -item.quantity },
     });
   }
 };
@@ -333,10 +359,11 @@ const createFollowUps = async (order) => {
     const product = await Product.findById(item.product);
     if (!product || !product.expectedConsumptionDays) continue;
 
+    // Remind `reminderOffsetDays` before it runs out, but never before delivery
+    // (a 7-day product with a 10-day offset would otherwise be overdue at once).
+    const daysUntilReminder = Math.max(1, product.expectedConsumptionDays - env.reminderOffsetDays);
     const expectedFinishDate = new Date(order.deliveredAt || new Date());
-    expectedFinishDate.setDate(
-      expectedFinishDate.getDate() + product.expectedConsumptionDays - env.reminderOffsetDays
-    );
+    expectedFinishDate.setDate(expectedFinishDate.getDate() + daysUntilReminder);
 
     await FollowUp.create({
       customer: order.customer,
@@ -350,7 +377,7 @@ const createFollowUps = async (order) => {
       },
       purchaseDate: order.deliveredAt || new Date(),
       expectedFinishDate,
-      daysRemaining: product.expectedConsumptionDays,
+      daysRemaining: daysUntilReminder,
     });
   }
 };

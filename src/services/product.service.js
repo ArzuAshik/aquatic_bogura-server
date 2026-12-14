@@ -1,19 +1,33 @@
+const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const ApiError = require('../utils/ApiError');
+const { thumbnailFrom } = require('./image.service');
+
+// Thumbnail always follows the first image.
+const withThumbnail = async (data) => {
+  if (data.images !== undefined) data.thumbnail = await thumbnailFrom(data.images[0]);
+  return data;
+};
 
 const create = async (data) => {
-  const product = await Product.create(data);
+  const product = await Product.create(await withThumbnail(data));
   return product;
 };
 
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// The public sees active products only, without cost prices.
+// Admins see any status: '' = all not deleted, 'deleted' = the bin.
 const list = async ({
+  isAdmin = false,
   category, brand, minPrice, maxPrice, availability,
-  search, status = 'active', featured,
+  search, status, featured,
   page = 1, limit = 20, sort = '-createdAt',
 } = {}) => {
-  const filter = { deletedAt: null };
+  if (!isAdmin) status = 'active';
+  const filter = status === 'deleted' ? { deletedAt: { $ne: null } } : { deletedAt: null };
 
-  if (status) filter.status = status;
+  if (status && status !== 'deleted') filter.status = status;
   if (featured !== undefined) filter.featured = featured;
   if (category) filter.category = category;
   if (brand) filter.brand = { $regex: brand, $options: 'i' };
@@ -28,11 +42,14 @@ const list = async ({
   if (availability === 'outOfStock') filter.stockQuantity = { $lte: 0 };
 
   if (search) {
-    filter.$text = { $search: search };
+    // regex, not $text, so part of a word ("Thermo") matches too
+    const rx = { $regex: escapeRegex(search), $options: 'i' };
+    filter.$or = [{ name: rx }, { SKU: rx }, { brand: rx }, { tags: rx }];
   }
 
   const total = await Product.countDocuments(filter);
   const products = await Product.find(filter)
+    .select(isAdmin ? '-images' : '-images -costPrice') // full images are heavy base64; lists use thumbnail
     .populate('category', 'name slug')
     .populate('similarProducts', 'name slug thumbnail price')
     .populate('relatedProducts', 'name slug thumbnail price')
@@ -44,8 +61,12 @@ const list = async ({
   return { products, total, page, limit };
 };
 
-const getById = async (id) => {
-  const product = await Product.findById(id)
+const getById = async (idOrSlug, { isAdmin = true } = {}) => {
+  // Shop links use the slug, admin pages use the id.
+  const filter = mongoose.isValidObjectId(idOrSlug) ? { _id: idOrSlug } : { slug: idOrSlug };
+  if (!isAdmin) filter.status = 'active';
+  const product = await Product.findOne(filter)
+    .select(isAdmin ? '' : '-costPrice')
     .populate('category', 'name slug')
     .populate('similarProducts', 'name slug thumbnail price discountPrice')
     .populate('relatedProducts', 'name slug thumbnail price discountPrice')
@@ -55,11 +76,12 @@ const getById = async (id) => {
 };
 
 const update = async (id, data) => {
-  const product = await Product.findByIdAndUpdate(id, data, {
-    new: true,
-    runValidators: true,
-  });
+  // Load + save (not findByIdAndUpdate) so validators that compare fields,
+  // like discountPrice < price, see the whole document.
+  const product = await Product.findById(id);
   if (!product) throw ApiError.notFound('Product not found');
+  product.set(await withThumbnail(data));
+  await product.save();
   return product;
 };
 

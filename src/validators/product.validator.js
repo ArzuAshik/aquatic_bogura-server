@@ -14,18 +14,19 @@ const create = [
   body('featured').optional().isBoolean(),
   body('tags').optional().isArray(),
   body('similarProducts').optional().isArray(),
-  body('similarProducts.*').isMongoId(),
+  body('similarProducts.*').isMongoId().withMessage('Not a valid product ID'),
   body('relatedProducts').optional().isArray(),
-  body('relatedProducts.*').isMongoId(),
-  body('replacementProduct').optional({ values: 'null' }).isMongoId(),
+  body('relatedProducts.*').isMongoId().withMessage('Not a valid product ID'),
+  body('replacementProduct').optional({ values: 'null' }).isMongoId().withMessage('Not a valid product ID'),
   body('expectedConsumptionDays').optional({ values: 'null' }).isInt({ min: 1 }),
+  body('images').optional().isArray({ max: 10 }).withMessage('At most 10 images'),
 ];
 
 const update = [
   body('name').optional().trim().isLength({ max: 200 }),
   body('SKU').optional().trim(),
   body('description').optional().trim().isLength({ max: 5000 }),
-  body('category').optional().isMongoId(),
+  body('category').optional().isMongoId().withMessage('Invalid category'),
   body('brand').optional().trim().isLength({ max: 100 }),
   body('price').optional().isFloat({ min: 0 }),
   body('discountPrice').optional({ values: 'null' }).isFloat({ min: 0 }),
@@ -35,11 +36,12 @@ const update = [
   body('featured').optional().isBoolean(),
   body('tags').optional().isArray(),
   body('similarProducts').optional().isArray(),
-  body('similarProducts.*').isMongoId(),
+  body('similarProducts.*').isMongoId().withMessage('Not a valid product ID'),
   body('relatedProducts').optional().isArray(),
-  body('relatedProducts.*').isMongoId(),
-  body('replacementProduct').optional({ values: 'null' }).isMongoId(),
+  body('relatedProducts.*').isMongoId().withMessage('Not a valid product ID'),
+  body('replacementProduct').optional({ values: 'null' }).isMongoId().withMessage('Not a valid product ID'),
   body('expectedConsumptionDays').optional({ values: 'null' }).isInt({ min: 1 }),
+  body('images').optional().isArray({ max: 10 }).withMessage('At most 10 images'),
 ];
 
 module.exports = { create, update };

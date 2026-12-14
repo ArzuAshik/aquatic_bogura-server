@@ -7,9 +7,4 @@ const upload = asyncHandler(async (req, res) => {
   ApiResponse.created(res, images, `${images.length} image(s) uploaded`);
 });
 
-const deleteImage = asyncHandler(async (req, res) => {
-  await imageService.deleteImage(req.params.filename);
-  ApiResponse.success(res, null, 'Image deleted');
-});
-
-module.exports = { upload, deleteImage };
+module.exports = { upload };

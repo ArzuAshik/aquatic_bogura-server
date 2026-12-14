@@ -51,9 +51,9 @@ const deleteCategory = async (id) => {
 };
 
 const reorder = async (items) => {
-  // items: [{ id, sortOrder }]
-  const ops = items.map(({ id, sortOrder }) => ({
-    updateOne: { filter: { _id: id }, update: { sortOrder } },
+  // items: [{ id or _id, sortOrder }]
+  const ops = items.map(({ id, _id, sortOrder }) => ({
+    updateOne: { filter: { _id: id || _id }, update: { sortOrder } },
   }));
   await Category.bulkWrite(ops);
   return Category.find().sort({ sortOrder: 1 });

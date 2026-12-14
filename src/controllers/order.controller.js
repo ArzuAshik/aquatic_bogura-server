@@ -8,8 +8,9 @@ const placeOrder = asyncHandler(async (req, res) => {
 });
 
 const myOrders = asyncHandler(async (req, res) => {
-  const { page, limit } = req.query;
+  const { page, limit, status } = req.query;
   const result = await orderService.myOrders(req.user._id, {
+    status,
     page: parseInt(page) || 1,
     limit: parseInt(limit) || 20,
   });
@@ -21,8 +22,11 @@ const getById = asyncHandler(async (req, res) => {
   ApiResponse.success(res, order);
 });
 
-const cancelOwn = asyncHandler(async (req, res) => {
-  const order = await orderService.cancelOwn(req.params.id, req.user._id);
+// Customer: own pending order. Admin: any order not yet finished.
+const cancel = asyncHandler(async (req, res) => {
+  const order = req.user.role === 'admin'
+    ? await orderService.cancelByAdmin(req.params.id, req.user._id)
+    : await orderService.cancelOwn(req.params.id, req.user._id);
   ApiResponse.success(res, order, 'Order cancelled');
 });
 
@@ -52,17 +56,12 @@ const updateStatus = asyncHandler(async (req, res) => {
   ApiResponse.success(res, order, 'Order status updated');
 });
 
-const cancelByAdmin = asyncHandler(async (req, res) => {
-  const order = await orderService.cancelByAdmin(req.params.id, req.user._id);
-  ApiResponse.success(res, order, 'Order cancelled');
-});
-
 const printInvoice = asyncHandler(async (req, res) => {
   const order = await orderService.getInvoice(req.params.id);
   ApiResponse.success(res, order);
 });
 
 module.exports = {
-  placeOrder, myOrders, getById, cancelOwn,
-  list, createForCustomer, update, updateStatus, cancelByAdmin, printInvoice,
+  placeOrder, myOrders, getById, cancel,
+  list, createForCustomer, update, updateStatus, printInvoice,
 };

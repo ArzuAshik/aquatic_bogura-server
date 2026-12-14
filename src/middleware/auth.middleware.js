@@ -12,19 +12,21 @@ const authenticate = async (req, res, next) => {
     const session = await auth.api.getSession({
       headers: fromNodeHeaders(req.headers),
     });
-    console.log("🚀 ~ authenticate ~ session:", session)
 
     if (!session || !session.user) {
       throw ApiError.unauthorized('Authentication required');
     }
 
+    // Better Auth and the User model share the "user" collection,
+    // so the session user id is the User document _id.
+    const appUser = await User.findById(session.user.id);
+    if (!appUser || appUser.deletedAt) {
+      throw ApiError.unauthorized('Authentication required');
+    }
+    if (appUser.status !== 'active') {
+      throw ApiError.forbidden('Account is deactivated');
+    }
 
-
-    // Upsert app-side user record on the fly so Mongoose model stays populated
-    // for features that use it (addresses, etc.)
-    let appUser = await User.findOne();
-    console.log("🚀 ~ authenticate ~ appUser:", appUser)
-  
     req.user = appUser;
     req.session = session;
     next();
@@ -48,4 +50,7 @@ const authorize = (...roles) => {
   };
 };
 
-module.exports = { authenticate, authorize };
+// Sets req.user when a valid session exists; anonymous requests pass through.
+const optionalAuth = (req, res, next) => authenticate(req, res, () => next());
+
+module.exports = { authenticate, authorize, optionalAuth };

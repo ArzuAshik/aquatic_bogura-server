@@ -55,6 +55,8 @@ const productSchema = new mongoose.Schema(
       type: Number,
       min: [0, 'Cost price cannot be negative'],
     },
+    // units taken by confirmed orders; used by the "Best Selling" sort
+    soldCount: { type: Number, default: 0 },
     stockQuantity: {
       type: Number,
       required: [true, 'Stock quantity is required'],
@@ -140,9 +142,9 @@ productSchema.pre('save', function (next) {
   next();
 });
 
-// Exclude soft-deleted products by default
+// Exclude soft-deleted products unless the query filters on deletedAt itself
 productSchema.pre(/^find/, function (next) {
-  if (this.getFilter().includeDeleted) return next();
+  if ('deletedAt' in this.getFilter()) return next();
   this.where({ deletedAt: null });
   next();
 });

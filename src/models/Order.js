@@ -160,8 +160,8 @@ orderSchema.index({ createdAt: -1 });
 orderSchema.pre('save', async function (next) {
   if (this.isNew && !this.orderNumber) {
     try {
-      const counter = await CounterModel.findByIdAndUpdate(
-        { _id: 'orderNumber' },
+      const counter = await CounterModel.findOneAndUpdate(
+        { name: 'orderNumber' },
         { $inc: { seq: 1 } },
         { new: true, upsert: true }
       );
@@ -176,9 +176,10 @@ orderSchema.pre('save', async function (next) {
 
 // Track status changes in history and set timestamp fields
 orderSchema.pre('save', function (next) {
-  if (this.isModified('status')) {
+  // isNew too: a default 'pending' does not count as modified
+  if (this.isNew || this.isModified('status')) {
     const now = new Date();
-    this.statusHistory.push({ status: this.status, timestamp: now });
+    this.statusHistory.push({ status: this.status, timestamp: now, updatedBy: this.$locals.actor || (this.isNew ? this.customer : undefined) });
 
     switch (this.status) {
       case 'pending':

@@ -5,7 +5,7 @@ const notificationSchema = new mongoose.Schema(
     recipient: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true,
+      default: null, // null = all admins
     },
     type: {
       type: String,

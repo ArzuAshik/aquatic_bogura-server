@@ -1,6 +1,5 @@
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
 const env = require('./config/env');
 const errorHandler = require('./middleware/error.middleware');
 const ApiError = require('./utils/ApiError');
@@ -15,11 +14,10 @@ app.use(cors({ origin: env.corsOrigin, credentials: true }));
 // Better Auth handler — must be before express.json()
 app.use(authMiddleware);
 
-app.use(express.json());
+// Large enough for products carrying base64 images (5 x ~150 KB)
+app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Static files for uploads
-app.use('/uploads', express.static(path.resolve(__dirname, '..', 'uploads')));
 
 // API routes
 app.use('/api', routes);

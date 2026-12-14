@@ -10,8 +10,10 @@ const create = asyncHandler(async (req, res) => {
 const list = asyncHandler(async (req, res) => {
   const { category, brand, minPrice, maxPrice, availability, search, status, featured, page, limit, sort } = req.query;
   const result = await productService.list({
+    isAdmin: req.user?.role === 'admin',
     category, brand, minPrice, maxPrice, availability, search, status,
-    featured: featured !== undefined ? featured === 'true' : undefined,
+    // only an explicit true/false filters; '' or missing means "any"
+    featured: featured === 'true' ? true : featured === 'false' ? false : undefined,
     page: parseInt(page) || 1,
     limit: parseInt(limit) || 20,
     sort,
@@ -20,7 +22,7 @@ const list = asyncHandler(async (req, res) => {
 });
 
 const getById = asyncHandler(async (req, res) => {
-  const product = await productService.getById(req.params.id);
+  const product = await productService.getById(req.params.id, { isAdmin: req.user?.role === 'admin' });
   ApiResponse.success(res, product);
 });
 

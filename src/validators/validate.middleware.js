@@ -12,10 +12,14 @@ const validate = (validations) => {
       return next();
     }
 
-    const messages = errors.array().map((err) => err.msg);
-    console.log("🚀 ~ validate ~ messages:", messages)
-    
-    next(ApiError.badRequest('Validation failed', messages));
+    // { field, message } so forms can show each error under its input.
+    // "similarProducts[0]" -> "similarProducts"
+    const details = errors.array().map((err) => ({
+      field: err.path?.split(/[.[]/)[0],
+      message: err.msg,
+    }));
+
+    next(ApiError.badRequest('Validation failed', details));
   };
 };
 
