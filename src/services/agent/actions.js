@@ -191,7 +191,9 @@ function fillPath(template, args) {
     const value = rest[key];
     delete rest[key];
     if (value == null || value === '') throw new Error(`Missing ${key}`);
-    return encodeURIComponent(String(value));
+    // ids and slugs only: no "/", ".." or other characters that could change which endpoint is called
+    if (!/^[\w-]+$/.test(String(value))) throw new Error(`Invalid ${key}`);
+    return String(value);
   });
   return [path, rest];
 }

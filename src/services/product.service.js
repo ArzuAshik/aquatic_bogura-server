@@ -14,6 +14,9 @@ const create = async (data) => {
   return product;
 };
 
+// Public sorts only: sorting by a hidden field (costPrice) would reveal its order.
+const PUBLIC_SORTS = ['createdAt', 'price', 'discountPrice', 'name', 'soldCount'];
+
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // The public sees active products only, without cost prices.
@@ -24,7 +27,10 @@ const list = async ({
   search, status, featured,
   page = 1, limit = 20, sort = '-createdAt',
 } = {}) => {
-  if (!isAdmin) status = 'active';
+  if (!isAdmin) {
+    status = 'active';
+    if (!PUBLIC_SORTS.includes(String(sort).replace(/^-/, ''))) sort = '-createdAt';
+  }
   const filter = status === 'deleted' ? { deletedAt: { $ne: null } } : { deletedAt: null };
 
   if (status && status !== 'deleted') filter.status = status;
@@ -61,7 +67,7 @@ const list = async ({
   return { products, total, page, limit };
 };
 
-const getById = async (idOrSlug, { isAdmin = true } = {}) => {
+const getById = async (idOrSlug, { isAdmin = false } = {}) => {
   // Shop links use the slug, admin pages use the id.
   const filter = mongoose.isValidObjectId(idOrSlug) ? { _id: idOrSlug } : { slug: idOrSlug };
   if (!isAdmin) filter.status = 'active';

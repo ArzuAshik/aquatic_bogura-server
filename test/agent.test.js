@@ -160,3 +160,9 @@ test('only the owner admin can see a chat; customers are blocked', async () => {
   assert.equal((await call('/api/agent/chats', { cookie: customer })).status, 403);
   assert.equal((await call('/api/agent/chats')).status, 401);
 });
+
+test('action paths accept ids only', () => {
+  const { fillPath } = require('../src/services/agent/actions');
+  assert.deepEqual(fillPath('/products/:id/toggle', { id: 'abc-123', x: 1 }), ['/products/abc-123/toggle', { x: 1 }]);
+  for (const id of ['..', '../users', 'a/b', 'a%2Fb', 'a?b']) assert.throws(() => fillPath('/products/:id', { id }));
+});

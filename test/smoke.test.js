@@ -156,6 +156,10 @@ test('QA sweep fixes', async () => {
   assert.ok(pubInactive.json.data.every((p) => p.status === 'active'));
   assert.ok(!pubInactive.json.data.some((p) => p._id === hidden._id));
   assert.equal((await call(`/api/products/${hidden._id}`)).status, 404);
+  // public sort by a hidden field falls back to newest first (no cost-price ordering leak)
+  const byCost = await call(`/api/products?sort=costPrice&search=QA%20Thermo%20${RUN}`);
+  const byNew = await call(`/api/products?sort=-createdAt&search=QA%20Thermo%20${RUN}`);
+  assert.deepEqual(byCost.json.data.map((p) => p._id), byNew.json.data.map((p) => p._id));
   // #10 admin: all statuses, then the deleted bin
   assert.equal((await call(`/api/products?search=QA%20Thermo%20${RUN}`, { cookie: admin })).json.data.length, 3);
   await call(`/api/products/${doomed._id}`, { method: 'DELETE', cookie: admin });
