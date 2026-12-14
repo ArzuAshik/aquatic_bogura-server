@@ -3,8 +3,6 @@ const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 const User = require('../models/User');
 const FollowUp = require('../models/FollowUp');
-const Notification = require('../models/Notification');
-const ActivityLog = require('../models/ActivityLog');
 const ApiError = require('../utils/ApiError');
 const env = require('../config/env');
 
@@ -58,15 +56,6 @@ const placeOrder = async (customerId, { shippingAddress, paymentMethod, notes } 
   // Clear cart
   cart.items = [];
   await cart.save();
-
-  // Create notification for admin
-  await Notification.create({
-    recipient: null, // all admins — queried by type
-    type: 'newOrder',
-    title: 'New Order',
-    message: `Order ${order.orderNumber} placed`,
-    data: { orderId: order._id, orderNumber: order.orderNumber },
-  });
 
   return order;
 };
@@ -235,27 +224,6 @@ const updateStatus = async (id, newStatus, adminId) => {
     await createFollowUps(order);
   }
 
-  // Activity log
-  await ActivityLog.create({
-    actor: adminId,
-    action: 'orderStatusChange',
-    target: order._id,
-    targetModel: 'Order',
-    description: `Order ${order.orderNumber} status changed from ${oldStatus} to ${newStatus}`,
-    changes: { from: oldStatus, to: newStatus },
-  });
-
-  // Notification for cancellation
-  if (newStatus === 'cancelled') {
-    await Notification.create({
-      recipient: null,
-      type: 'cancelled',
-      title: 'Order Cancelled',
-      message: `Order ${order.orderNumber} has been cancelled`,
-      data: { orderId: order._id, orderNumber: order.orderNumber },
-    });
-  }
-
   return order;
 };
 
@@ -273,15 +241,6 @@ const cancelByAdmin = async (id, adminId) => {
   await order.save();
 
   await handleStockRestore(order, oldStatus);
-
-  await ActivityLog.create({
-    actor: adminId,
-    action: 'orderStatusChange',
-    target: order._id,
-    targetModel: 'Order',
-    description: `Order ${order.orderNumber} cancelled by admin from ${oldStatus}`,
-    changes: { from: oldStatus, to: 'cancelled' },
-  });
 
   return order;
 };

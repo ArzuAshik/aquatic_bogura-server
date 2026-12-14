@@ -134,8 +134,6 @@ const ACTIONS = [
     description: 'Inventory report: every product with stock and value.', params: {} },
   { name: 'stock_alerts', kind: 'read', label: 'Stock alerts', method: 'GET', path: '/inventory/alerts',
     description: 'Low-stock and out-of-stock products.', params: {} },
-  { name: 'stock_history', kind: 'read', label: 'Stock history', method: 'GET', path: '/inventory/history',
-    description: 'Manual stock adjustments, newest first.', params: { productId: id('Product'), ...paging } },
 
   // ---- Reports ----
   { name: 'sales_report', kind: 'read', label: 'Sales report', method: 'GET', path: '/reports/sales',
