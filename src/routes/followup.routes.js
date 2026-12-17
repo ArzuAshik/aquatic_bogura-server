@@ -1,6 +1,6 @@
-const { Router } = require('express');
-const { authenticate, authorize } = require('../middleware/auth.middleware');
-const followupController = require('../controllers/followup.controller');
+import { Router } from 'express';
+import { authenticate, authorize } from '../middleware/auth.middleware.js';
+import followupController from '../controllers/followup.controller.js';
 
 const router = Router();
 
@@ -9,4 +9,4 @@ router.patch('/:id/contact', authenticate, authorize('admin'), followupControlle
 router.patch('/:id/snooze', authenticate, authorize('admin'), followupController.snooze);
 router.post('/:id/notes', authenticate, authorize('admin'), followupController.addNote);
 
-module.exports = router;
+export default router;

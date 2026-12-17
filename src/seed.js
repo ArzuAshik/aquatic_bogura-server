@@ -1,9 +1,9 @@
-const mongoose = require('mongoose');
-const env = require('./config/env');
-const { initAuth, getAuth } = require('./lib/auth');
-const User = require('./models/User');
-const Category = require('./models/Category');
-const Product = require('./models/Product');
+import mongoose from 'mongoose';
+import env from './config/env.js';
+import { initAuth, getAuth } from './lib/auth.js';
+import User from './models/User.js';
+import Category from './models/Category.js';
+import Product from './models/Product.js';
 
 const seed = async () => {
   try {

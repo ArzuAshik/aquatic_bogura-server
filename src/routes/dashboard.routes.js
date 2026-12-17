@@ -1,9 +1,9 @@
-const { Router } = require('express');
-const { authenticate, authorize } = require('../middleware/auth.middleware');
-const dashboardController = require('../controllers/dashboard.controller');
+import { Router } from 'express';
+import { authenticate, authorize } from '../middleware/auth.middleware.js';
+import dashboardController from '../controllers/dashboard.controller.js';
 
 const router = Router();
 
 router.get('/', authenticate, authorize('admin'), dashboardController.getStats);
 
-module.exports = router;
+export default router;

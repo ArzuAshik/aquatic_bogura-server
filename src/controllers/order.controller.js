@@ -1,6 +1,6 @@
-const orderService = require('../services/order.service');
-const asyncHandler = require('../utils/asyncHandler');
-const ApiResponse = require('../utils/ApiResponse');
+import orderService from '../services/order.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import ApiResponse from '../utils/ApiResponse.js';
 
 const placeOrder = asyncHandler(async (req, res) => {
   const order = await orderService.placeOrder(req.user._id, req.body);
@@ -61,7 +61,5 @@ const printInvoice = asyncHandler(async (req, res) => {
   ApiResponse.success(res, order);
 });
 
-module.exports = {
-  placeOrder, myOrders, getById, cancel,
-  list, createForCustomer, update, updateStatus, printInvoice,
-};
+export { placeOrder, myOrders, getById, cancel, list, createForCustomer, update, updateStatus, printInvoice };
+export default { placeOrder, myOrders, getById, cancel, list, createForCustomer, update, updateStatus, printInvoice };

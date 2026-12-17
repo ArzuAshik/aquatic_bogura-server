@@ -1,5 +1,5 @@
-const Product = require('../models/Product');
-const ApiError = require('../utils/ApiError');
+import Product from '../models/Product.js';
+import ApiError from '../utils/ApiError.js';
 
 const adjustStock = async (productId, quantity, reason, adminId) => {
   const product = await Product.findById(productId);
@@ -47,4 +47,5 @@ const getAlerts = async () => {
   return { lowStock, outOfStock };
 };
 
-module.exports = { adjustStock, getReport, getAlerts };
+export { adjustStock, getReport, getAlerts };
+export default { adjustStock, getReport, getAlerts };

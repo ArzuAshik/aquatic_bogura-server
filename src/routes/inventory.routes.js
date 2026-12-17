@@ -1,6 +1,6 @@
-const { Router } = require('express');
-const { authenticate, authorize } = require('../middleware/auth.middleware');
-const inventoryController = require('../controllers/inventory.controller');
+import { Router } from 'express';
+import { authenticate, authorize } from '../middleware/auth.middleware.js';
+import inventoryController from '../controllers/inventory.controller.js';
 
 const router = Router();
 
@@ -8,4 +8,4 @@ router.patch('/adjust', authenticate, authorize('admin'), inventoryController.ad
 router.get('/report', authenticate, authorize('admin'), inventoryController.getReport);
 router.get('/alerts', authenticate, authorize('admin'), inventoryController.getAlerts);
 
-module.exports = router;
+export default router;

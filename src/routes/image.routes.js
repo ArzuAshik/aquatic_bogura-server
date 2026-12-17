@@ -1,7 +1,7 @@
-const { Router } = require('express');
-const { authenticate, authorize } = require('../middleware/auth.middleware');
-const upload = require('../middleware/upload.middleware');
-const imageController = require('../controllers/image.controller');
+import { Router } from 'express';
+import { authenticate, authorize } from '../middleware/auth.middleware.js';
+import upload from '../middleware/upload.middleware.js';
+import imageController from '../controllers/image.controller.js';
 
 const router = Router();
 
@@ -13,4 +13,4 @@ router.post(
   imageController.upload
 );
 
-module.exports = router;
+export default router;

@@ -1,5 +1,5 @@
-const sharp = require('sharp');
-const ApiError = require('../utils/ApiError');
+import sharp from 'sharp';
+import ApiError from '../utils/ApiError.js';
 
 // Images are stored in MongoDB as base64 data URLs, shrunk with sharp
 // so each one is ~50-150 KB instead of a multi-MB phone photo.
@@ -31,4 +31,5 @@ const thumbnailFrom = async (image) => {
   return toDataUrl(buf, 300, 70);
 };
 
-module.exports = { upload, thumbnailFrom };
+export { upload, thumbnailFrom };
+export default { upload, thumbnailFrom };

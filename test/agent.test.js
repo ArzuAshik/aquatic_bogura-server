@@ -3,18 +3,20 @@
  * Starts its own app server on a throwaway database:
  *   node --test test/agent.test.js
  */
-const { test, before, after } = require('node:test');
-const assert = require('node:assert/strict');
-const http = require('node:http');
-const { spawn, execFileSync } = require('node:child_process');
-const path = require('node:path');
-const mongoose = require('mongoose');
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { spawn, execFileSync } from 'node:child_process';
+import path from 'node:path';
+import mongoose from 'mongoose';
+import env from '../src/config/env.js';
+import { fillPath } from '../src/services/agent/actions.js';
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..');
 const PORT = 5070; // not 5060/5061: fetch blocks those ports
 const BASE = `http://localhost:${PORT}`;
 const MONGO = 'mongodb://localhost:27017/aquatic_agent_test';
-const ORIGIN = require('../src/config/env').corsOrigin;
+const ORIGIN = env.corsOrigin;
 
 // ---------- fake DeepSeek ----------
 // `script` is a queue of replies; each is { text } or { calls: [[name, args], ...] }.
@@ -162,7 +164,6 @@ test('only the owner admin can see a chat; customers are blocked', async () => {
 });
 
 test('action paths accept ids only', () => {
-  const { fillPath } = require('../src/services/agent/actions');
   assert.deepEqual(fillPath('/products/:id/toggle', { id: 'abc-123', x: 1 }), ['/products/abc-123/toggle', { x: 1 }]);
   for (const id of ['..', '../users', 'a/b', 'a%2Fb', 'a?b']) assert.throws(() => fillPath('/products/:id', { id }));
 });

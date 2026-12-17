@@ -9,7 +9,7 @@
  * query string, otherwise the JSON body. `before` is a GET path used to show
  * the target's name and old -> new values on the approval card.
  */
-const crypto = require('crypto');
+import crypto from 'crypto';
 
 const str = (description, extra = {}) => ({ type: 'string', description, ...extra });
 const num = (description, extra = {}) => ({ type: 'number', description, ...extra });
@@ -196,4 +196,5 @@ function fillPath(template, args) {
   return [path, rest];
 }
 
-module.exports = { ACTIONS, byName, toolDefinitions, fillPath };
+export { ACTIONS, byName, toolDefinitions, fillPath };
+export default { ACTIONS, byName, toolDefinitions, fillPath };

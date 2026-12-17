@@ -1,8 +1,8 @@
-const AgentChat = require('../models/AgentChat');
-const ApiError = require('../utils/ApiError');
-const ApiResponse = require('../utils/ApiResponse');
-const asyncHandler = require('../utils/asyncHandler');
-const { runTurn, applyDecisions, rejectPending } = require('../services/agent/runner');
+import AgentChat from '../models/AgentChat.js';
+import ApiError from '../utils/ApiError.js';
+import ApiResponse from '../utils/ApiResponse.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import { runTurn, applyDecisions, rejectPending } from '../services/agent/runner.js';
 
 // ponytail: in-process lock, one running request per chat; needs a shared lock (Redis) if the server runs as several processes
 const busy = new Set();
@@ -126,4 +126,5 @@ const retry = asyncHandler(async (req, res) => {
   }
 });
 
-module.exports = { list, create, get, remove, sendMessage, decide, retry };
+export { list, create, get, remove, sendMessage, decide, retry };
+export default { list, create, get, remove, sendMessage, decide, retry };

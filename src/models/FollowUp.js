@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const followUpSchema = new mongoose.Schema(
   {
@@ -64,4 +64,4 @@ followUpSchema.index({ customer: 1, status: 1 });
 followUpSchema.index({ expectedFinishDate: 1 });
 followUpSchema.index({ status: 1, expectedFinishDate: 1 });
 
-module.exports = mongoose.model('FollowUp', followUpSchema);
+export default mongoose.model('FollowUp', followUpSchema);

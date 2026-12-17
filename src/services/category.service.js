@@ -1,5 +1,6 @@
-const Category = require('../models/Category');
-const ApiError = require('../utils/ApiError');
+import Category from '../models/Category.js';
+import Product from '../models/Product.js';
+import ApiError from '../utils/ApiError.js';
 
 const create = async (data) => {
   const category = await Category.create(data);
@@ -40,7 +41,6 @@ const deleteCategory = async (id) => {
   if (!category) throw ApiError.notFound('Category not found');
 
   // Check if category has products
-  const Product = require('../models/Product');
   const productCount = await Product.countDocuments({ category: id, deletedAt: null });
   if (productCount > 0) {
     throw ApiError.badRequest('Cannot delete category with associated products');
@@ -67,4 +67,5 @@ const toggle = async (id) => {
   return category;
 };
 
-module.exports = { create, list, getById, update, deleteCategory, reorder, toggle };
+export { create, list, getById, update, deleteCategory, reorder, toggle };
+export default { create, list, getById, update, deleteCategory, reorder, toggle };

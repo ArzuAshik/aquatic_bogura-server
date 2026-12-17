@@ -1,6 +1,6 @@
-const productService = require('../services/product.service');
-const asyncHandler = require('../utils/asyncHandler');
-const ApiResponse = require('../utils/ApiResponse');
+import productService from '../services/product.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import ApiResponse from '../utils/ApiResponse.js';
 
 const create = asyncHandler(async (req, res) => {
   const product = await productService.create(req.body);
@@ -51,4 +51,5 @@ const toggle = asyncHandler(async (req, res) => {
   ApiResponse.success(res, product, `Product ${product.status === 'active' ? 'enabled' : 'disabled'}`);
 });
 
-module.exports = { create, list, getById, update, softDelete, restore, duplicate, toggle };
+export { create, list, getById, update, softDelete, restore, duplicate, toggle };
+export default { create, list, getById, update, softDelete, restore, duplicate, toggle };

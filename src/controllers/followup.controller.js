@@ -1,6 +1,6 @@
-const followupService = require('../services/followup.service');
-const asyncHandler = require('../utils/asyncHandler');
-const ApiResponse = require('../utils/ApiResponse');
+import followupService from '../services/followup.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import ApiResponse from '../utils/ApiResponse.js';
 
 const list = asyncHandler(async (req, res) => {
   const { status, page, limit } = req.query;
@@ -29,4 +29,5 @@ const addNote = asyncHandler(async (req, res) => {
   ApiResponse.success(res, followUp, 'Note added');
 });
 
-module.exports = { list, markContacted, snooze, addNote };
+export { list, markContacted, snooze, addNote };
+export default { list, markContacted, snooze, addNote };

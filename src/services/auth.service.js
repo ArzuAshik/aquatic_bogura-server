@@ -1,6 +1,6 @@
-const User = require('../models/User');
-const ApiError = require('../utils/ApiError');
-const { getAuth, fromNodeHeaders } = require('../lib/auth');
+import User from '../models/User.js';
+import ApiError from '../utils/ApiError.js';
+import { getAuth, fromNodeHeaders } from '../lib/auth.js';
 
 const register = async ({ name, email, password, phone }) => {
   const auth = getAuth();
@@ -103,12 +103,5 @@ const resetPassword = async (token, password) => {
   });
 };
 
-module.exports = {
-  register,
-  login,
-  refreshToken,
-  logout,
-  changePassword,
-  forgotPassword,
-  resetPassword,
-};
+export { register, login, refreshToken, logout, changePassword, forgotPassword, resetPassword };
+export default { register, login, refreshToken, logout, changePassword, forgotPassword, resetPassword };

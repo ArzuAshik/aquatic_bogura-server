@@ -1,10 +1,11 @@
-const dashboardService = require('../services/dashboard.service');
-const asyncHandler = require('../utils/asyncHandler');
-const ApiResponse = require('../utils/ApiResponse');
+import dashboardService from '../services/dashboard.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import ApiResponse from '../utils/ApiResponse.js';
 
 const getStats = asyncHandler(async (req, res) => {
   const stats = await dashboardService.getStats();
   ApiResponse.success(res, stats);
 });
 
-module.exports = { getStats };
+export { getStats };
+export default { getStats };

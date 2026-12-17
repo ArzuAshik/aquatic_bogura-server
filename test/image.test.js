@@ -1,7 +1,7 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const sharp = require('sharp');
-const { upload, thumbnailFrom } = require('../src/services/image.service');
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import sharp from 'sharp';
+import { upload, thumbnailFrom } from '../src/services/image.service.js';
 
 test('large photo is shrunk to webp data URL, thumbnail is smaller', async () => {
   const noise = Buffer.alloc(3000 * 2000 * 3).map(() => Math.random() * 256);

@@ -1,12 +1,12 @@
-const mongoose = require('mongoose');
-const { Router } = require('express');
-const { authenticate, authorize } = require('../middleware/auth.middleware');
-const Review = require('../models/Review');
-const Product = require('../models/Product');
-const Order = require('../models/Order');
-const ApiError = require('../utils/ApiError');
-const asyncHandler = require('../utils/asyncHandler');
-const ApiResponse = require('../utils/ApiResponse');
+import mongoose from 'mongoose';
+import { Router } from 'express';
+import { authenticate, authorize } from '../middleware/auth.middleware.js';
+import Review from '../models/Review.js';
+import Product from '../models/Product.js';
+import Order from '../models/Order.js';
+import ApiError from '../utils/ApiError.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import ApiResponse from '../utils/ApiResponse.js';
 
 const router = Router();
 
@@ -91,4 +91,4 @@ router.get(
   })
 );
 
-module.exports = router;
+export default router;

@@ -1,8 +1,8 @@
-const { Router } = require('express');
-const { authenticate } = require('../middleware/auth.middleware');
-const { validate } = require('../validators/validate.middleware');
-const { changePassword: changePassVal, forgotPassword: forgotPassVal, resetPassword: resetPassVal } = require('../validators/auth.validator');
-const authController = require('../controllers/auth.controller');
+import { Router } from 'express';
+import { authenticate } from '../middleware/auth.middleware.js';
+import { validate } from '../validators/validate.middleware.js';
+import { changePassword as changePassVal, forgotPassword as forgotPassVal, resetPassword as resetPassVal } from '../validators/auth.validator.js';
+import authController from '../controllers/auth.controller.js';
 
 const router = Router();
 
@@ -18,4 +18,4 @@ router.patch('/change-password', authenticate, validate(changePassVal), authCont
 router.post('/forgot-password', validate(forgotPassVal), authController.forgotPassword);
 router.post('/reset-password', validate(resetPassVal), authController.resetPassword);
 
-module.exports = router;
+export default router;

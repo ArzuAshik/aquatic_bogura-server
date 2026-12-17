@@ -1,10 +1,10 @@
-const Order = require('../models/Order');
-const Cart = require('../models/Cart');
-const Product = require('../models/Product');
-const User = require('../models/User');
-const FollowUp = require('../models/FollowUp');
-const ApiError = require('../utils/ApiError');
-const env = require('../config/env');
+import Order from '../models/Order.js';
+import Cart from '../models/Cart.js';
+import Product from '../models/Product.js';
+import User from '../models/User.js';
+import FollowUp from '../models/FollowUp.js';
+import ApiError from '../utils/ApiError.js';
+import env from '../config/env.js';
 
 const placeOrder = async (customerId, { shippingAddress, paymentMethod, notes } = {}) => {
   const cart = await Cart.findOne({ customer: customerId }).populate('items.product');
@@ -341,7 +341,5 @@ const createFollowUps = async (order) => {
   }
 };
 
-module.exports = {
-  placeOrder, myOrders, getById, cancelOwn,
-  createForCustomer, update, updateStatus, cancelByAdmin, list, getInvoice,
-};
+export { placeOrder, myOrders, getById, cancelOwn, createForCustomer, update, updateStatus, cancelByAdmin, list, getInvoice };
+export default { placeOrder, myOrders, getById, cancelOwn, createForCustomer, update, updateStatus, cancelByAdmin, list, getInvoice };

@@ -1,5 +1,5 @@
-const FollowUp = require('../models/FollowUp');
-const ApiError = require('../utils/ApiError');
+import FollowUp from '../models/FollowUp.js';
+import ApiError from '../utils/ApiError.js';
 
 const list = async ({ status, page = 1, limit = 20 } = {}) => {
   const filter = {};
@@ -59,4 +59,5 @@ const addNote = async (id, text) => {
   return followUp;
 };
 
-module.exports = { list, markContacted, snooze, addNote };
+export { list, markContacted, snooze, addNote };
+export default { list, markContacted, snooze, addNote };

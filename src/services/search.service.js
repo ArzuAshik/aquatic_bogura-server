@@ -1,7 +1,7 @@
-const Product = require('../models/Product');
-const User = require('../models/User');
-const Order = require('../models/Order');
-const Category = require('../models/Category');
+import Product from '../models/Product.js';
+import User from '../models/User.js';
+import Order from '../models/Order.js';
+import Category from '../models/Category.js';
 
 const globalSearch = async ({ q, type, page = 1, limit = 20 } = {}) => {
   if (!q || q.trim().length === 0) {
@@ -90,4 +90,5 @@ const globalSearch = async ({ q, type, page = 1, limit = 20 } = {}) => {
   return { results, total, query, page };
 };
 
-module.exports = { globalSearch };
+export { globalSearch };
+export default { globalSearch };

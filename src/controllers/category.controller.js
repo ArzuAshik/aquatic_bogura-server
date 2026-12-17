@@ -1,6 +1,6 @@
-const categoryService = require('../services/category.service');
-const asyncHandler = require('../utils/asyncHandler');
-const ApiResponse = require('../utils/ApiResponse');
+import categoryService from '../services/category.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import ApiResponse from '../utils/ApiResponse.js';
 
 const create = asyncHandler(async (req, res) => {
   const category = await categoryService.create(req.body);
@@ -38,4 +38,5 @@ const toggle = asyncHandler(async (req, res) => {
   ApiResponse.success(res, category, `Category ${category.status === 'active' ? 'enabled' : 'disabled'}`);
 });
 
-module.exports = { create, list, getById, update, deleteCategory, reorder, toggle };
+export { create, list, getById, update, deleteCategory, reorder, toggle };
+export default { create, list, getById, update, deleteCategory, reorder, toggle };

@@ -5,9 +5,9 @@
  * stop when it asks for change actions (they wait for admin approval), and
  * call the model again after tool results, up to MAX_STEPS times.
  */
-const OpenAI = require('openai');
-const env = require('../../config/env');
-const { byName, toolDefinitions, fillPath } = require('./actions');
+import OpenAI from 'openai';
+import env from '../../config/env.js';
+import { byName, toolDefinitions, fillPath } from './actions.js';
 
 const MAX_STEPS = 10;
 const MAX_RESULT_CHARS = 15000;
@@ -298,4 +298,5 @@ function rejectPending(chat) {
   chat.markModified('messages');
 }
 
-module.exports = { runTurn, applyDecisions, rejectPending, trim, MAX_STEPS };
+export { runTurn, applyDecisions, rejectPending, trim, MAX_STEPS };
+export default { runTurn, applyDecisions, rejectPending, trim, MAX_STEPS };

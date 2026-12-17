@@ -1,7 +1,7 @@
-const mongoose = require('mongoose');
-const Product = require('../models/Product');
-const ApiError = require('../utils/ApiError');
-const { thumbnailFrom } = require('./image.service');
+import mongoose from 'mongoose';
+import Product from '../models/Product.js';
+import ApiError from '../utils/ApiError.js';
+import { thumbnailFrom } from './image.service.js';
 
 // Thumbnail always follows the first image.
 const withThumbnail = async (data) => {
@@ -135,4 +135,5 @@ const toggle = async (id) => {
   return product;
 };
 
-module.exports = { create, list, getById, update, softDelete, restore, duplicate, toggle };
+export { create, list, getById, update, softDelete, restore, duplicate, toggle };
+export default { create, list, getById, update, softDelete, restore, duplicate, toggle };

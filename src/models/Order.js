@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 // Inline counter schema for auto-incrementing order numbers
 const counterSchema = new mongoose.Schema({
@@ -211,4 +211,4 @@ orderSchema.pre('save', function (next) {
   next();
 });
 
-module.exports = mongoose.model('Order', orderSchema);
+export default mongoose.model('Order', orderSchema);

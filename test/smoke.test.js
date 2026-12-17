@@ -3,11 +3,12 @@
  * Needs a seeded admin (npm run seed). Use a throwaway database.
  *   BASE_URL=http://localhost:5050 node --test test/
  */
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import env from '../src/config/env.js';
 
 const BASE = process.env.BASE_URL || 'http://localhost:5000';
-const ORIGIN = require('../src/config/env').corsOrigin; // must be a trusted origin
+const ORIGIN = env.corsOrigin; // must be a trusted origin
 const RUN = Date.now();
 const ADDRESS = { shippingAddress: { street: '1 Test Road', city: 'Bogura' } };
 

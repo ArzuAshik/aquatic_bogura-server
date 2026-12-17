@@ -1,12 +1,14 @@
-const { betterAuth } = require('better-auth');
-const { mongodbAdapter } = require('better-auth/adapters/mongodb');
-const { toNodeHandler, fromNodeHeaders } = require('better-auth/node');
-const env = require('../config/env');
+import mongoose from 'mongoose';
+import { ObjectId } from 'mongodb';
+import { betterAuth } from 'better-auth';
+import { APIError } from 'better-auth/api';
+import { mongodbAdapter } from 'better-auth/adapters/mongodb';
+import { toNodeHandler, fromNodeHeaders } from 'better-auth/node';
+import env from '../config/env.js';
 
 let _auth = null;
 
 function getDb() {
-  const mongoose = require('mongoose');
   return mongoose.connection.getClient().db();
 }
 
@@ -29,8 +31,6 @@ function initAuth() {
         create: {
           // Refuse login for deactivated or deleted accounts (same rule as the client's auth).
           before: async (session) => {
-            const { ObjectId } = require('mongodb');
-            const { APIError } = require('better-auth/api');
             const user = await db.collection('user').findOne({ _id: new ObjectId(String(session.userId)) });
             if (user?.deletedAt || (user?.status && user.status !== 'active')) {
               throw new APIError('FORBIDDEN', { message: 'This account is deactivated. Please contact the shop.' });
@@ -83,12 +83,10 @@ const authMiddleware = (req, res, next) => {
   next();
 };
 
-module.exports = {
-  initAuth,
-  getAuth: () => {
-    if (!_auth) initAuth();
-    return _auth;
-  },
-  authMiddleware,
-  fromNodeHeaders,
+const getAuth = () => {
+  if (!_auth) initAuth();
+  return _auth;
 };
+
+export { initAuth, getAuth, authMiddleware, fromNodeHeaders };
+export default { initAuth, getAuth, authMiddleware, fromNodeHeaders };

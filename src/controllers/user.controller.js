@@ -1,6 +1,6 @@
-const userService = require('../services/user.service');
-const asyncHandler = require('../utils/asyncHandler');
-const ApiResponse = require('../utils/ApiResponse');
+import userService from '../services/user.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import ApiResponse from '../utils/ApiResponse.js';
 
 // Customer
 const getProfile = asyncHandler(async (req, res) => {
@@ -77,7 +77,5 @@ const customerOrders = asyncHandler(async (req, res) => {
   ApiResponse.paginated(res, result.orders, result.total, result.page, result.limit);
 });
 
-module.exports = {
-  getProfile, updateProfile, myOrders, dashboard,
-  list, create, getById, update, softDelete, activate, deactivate, customerOrders,
-};
+export { getProfile, updateProfile, myOrders, dashboard, list, create, getById, update, softDelete, activate, deactivate, customerOrders };
+export default { getProfile, updateProfile, myOrders, dashboard, list, create, getById, update, softDelete, activate, deactivate, customerOrders };

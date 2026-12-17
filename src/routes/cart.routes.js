@@ -1,8 +1,8 @@
-const { Router } = require('express');
-const { authenticate, authorize } = require('../middleware/auth.middleware');
-const { validate } = require('../validators/validate.middleware');
-const { addItem: addItemVal, updateItem: updateItemVal } = require('../validators/cart.validator');
-const cartController = require('../controllers/cart.controller');
+import { Router } from 'express';
+import { authenticate, authorize } from '../middleware/auth.middleware.js';
+import { validate } from '../validators/validate.middleware.js';
+import { addItem as addItemVal, updateItem as updateItemVal } from '../validators/cart.validator.js';
+import cartController from '../controllers/cart.controller.js';
 
 const router = Router();
 
@@ -12,4 +12,4 @@ router.patch('/items/:productId', authenticate, authorize('customer'), validate(
 router.delete('/items/:productId', authenticate, authorize('customer'), cartController.removeItem);
 router.delete('/', authenticate, authorize('customer'), cartController.clearCart);
 
-module.exports = router;
+export default router;

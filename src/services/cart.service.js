@@ -1,6 +1,6 @@
-const Cart = require('../models/Cart');
-const Product = require('../models/Product');
-const ApiError = require('../utils/ApiError');
+import Cart from '../models/Cart.js';
+import Product from '../models/Product.js';
+import ApiError from '../utils/ApiError.js';
 
 const getCart = async (customerId) => {
   let cart = await Cart.findOne({ customer: customerId }).populate('items.product', 'name slug price discountPrice stockQuantity status thumbnail');
@@ -90,4 +90,5 @@ const clearCart = async (customerId) => {
   return cart;
 };
 
-module.exports = { getCart, addItem, updateItem, removeItem, clearCart };
+export { getCart, addItem, updateItem, removeItem, clearCart };
+export default { getCart, addItem, updateItem, removeItem, clearCart };

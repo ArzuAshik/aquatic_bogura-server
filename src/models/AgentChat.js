@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 // One AI assistant conversation, owned by one admin.
 // `messages` are stored in DeepSeek (OpenAI chat) format, including
@@ -27,4 +27,4 @@ const agentChatSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model('AgentChat', agentChatSchema);
+export default mongoose.model('AgentChat', agentChatSchema);

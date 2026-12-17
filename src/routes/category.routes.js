@@ -1,8 +1,8 @@
-const { Router } = require('express');
-const { authenticate, authorize } = require('../middleware/auth.middleware');
-const { validate } = require('../validators/validate.middleware');
-const { create: createVal, update: updateVal } = require('../validators/category.validator');
-const categoryController = require('../controllers/category.controller');
+import { Router } from 'express';
+import { authenticate, authorize } from '../middleware/auth.middleware.js';
+import { validate } from '../validators/validate.middleware.js';
+import { create as createVal, update as updateVal } from '../validators/category.validator.js';
+import categoryController from '../controllers/category.controller.js';
 
 const router = Router();
 
@@ -14,4 +14,4 @@ router.patch('/:id', authenticate, authorize('admin'), validate(updateVal), cate
 router.delete('/:id', authenticate, authorize('admin'), categoryController.deleteCategory);
 router.patch('/:id/toggle', authenticate, authorize('admin'), categoryController.toggle);
 
-module.exports = router;
+export default router;

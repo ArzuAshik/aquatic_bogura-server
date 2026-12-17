@@ -1,6 +1,6 @@
-const app = require('./app');
-const connectDB = require('./config/db');
-const env = require('./config/env');
+import app from './app.js';
+import connectDB from './config/db.js';
+import env from './config/env.js';
 
 const start = async () => {
   await connectDB();

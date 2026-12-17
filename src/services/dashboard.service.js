@@ -1,7 +1,7 @@
-const Order = require('../models/Order');
-const Product = require('../models/Product');
-const User = require('../models/User');
-const reportService = require('./report.service');
+import Order from '../models/Order.js';
+import Product from '../models/Product.js';
+import User from '../models/User.js';
+import reportService from './report.service.js';
 
 const getStats = async () => {
   const now = new Date();
@@ -143,4 +143,5 @@ const getStats = async () => {
   };
 };
 
-module.exports = { getStats };
+export { getStats };
+export default { getStats };

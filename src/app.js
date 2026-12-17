@@ -1,10 +1,10 @@
-const express = require('express');
-const cors = require('cors');
-const env = require('./config/env');
-const errorHandler = require('./middleware/error.middleware');
-const ApiError = require('./utils/ApiError');
-const routes = require('./routes');
-const { authMiddleware } = require('./lib/auth');
+import express from 'express';
+import cors from 'cors';
+import env from './config/env.js';
+import errorHandler from './middleware/error.middleware.js';
+import ApiError from './utils/ApiError.js';
+import routes from './routes/index.js';
+import { authMiddleware } from './lib/auth.js';
 
 const app = express();
 
@@ -35,4 +35,4 @@ app.use((req, res, next) => {
 // Global error handler
 app.use(errorHandler);
 
-module.exports = app;
+export default app;

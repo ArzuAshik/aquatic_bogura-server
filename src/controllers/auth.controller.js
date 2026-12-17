@@ -1,6 +1,6 @@
-const authService = require('../services/auth.service');
-const asyncHandler = require('../utils/asyncHandler');
-const ApiResponse = require('../utils/ApiResponse');
+import authService from '../services/auth.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import ApiResponse from '../utils/ApiResponse.js';
 
 const register = asyncHandler(async (req, res) => {
   const result = await authService.register(req.body);
@@ -40,4 +40,5 @@ const resetPassword = asyncHandler(async (req, res) => {
   ApiResponse.success(res, null, 'Password reset successful');
 });
 
-module.exports = { register, login, refreshToken, logout, changePassword, forgotPassword, resetPassword };
+export { register, login, refreshToken, logout, changePassword, forgotPassword, resetPassword };
+export default { register, login, refreshToken, logout, changePassword, forgotPassword, resetPassword };

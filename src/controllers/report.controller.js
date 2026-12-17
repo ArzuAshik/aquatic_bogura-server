@@ -1,6 +1,6 @@
-const reportService = require('../services/report.service');
-const asyncHandler = require('../utils/asyncHandler');
-const ApiResponse = require('../utils/ApiResponse');
+import reportService from '../services/report.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import ApiResponse from '../utils/ApiResponse.js';
 
 const sales = asyncHandler(async (req, res) => {
   const { period, startDate, endDate } = req.query;
@@ -66,8 +66,5 @@ const exportReport = asyncHandler(async (req, res) => {
   res.send(content);
 });
 
-module.exports = {
-  sales, revenue, profit,
-  topProducts, leastProducts, topCustomers, bestCategories,
-  export: exportReport,
-};
+export { sales, revenue, profit, topProducts, leastProducts, topCustomers, bestCategories, exportReport as export };
+export default { sales, revenue, profit, topProducts, leastProducts, topCustomers, bestCategories, export: exportReport };

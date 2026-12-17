@@ -1,17 +1,17 @@
-const { Router } = require('express');
-const categoryRoutes = require('./category.routes');
-const productRoutes = require('./product.routes');
-const imageRoutes = require('./image.routes');
-const userRoutes = require('./user.routes');
-const cartRoutes = require('./cart.routes');
-const orderRoutes = require('./order.routes');
-const inventoryRoutes = require('./inventory.routes');
-const reportRoutes = require('./report.routes');
-const dashboardRoutes = require('./dashboard.routes');
-const followupRoutes = require('./followup.routes');
-const searchRoutes = require('./search.routes');
-const reviewRoutes = require('./review.routes');
-const agentRoutes = require('./agent.routes');
+import { Router } from 'express';
+import categoryRoutes from './category.routes.js';
+import productRoutes from './product.routes.js';
+import imageRoutes from './image.routes.js';
+import userRoutes from './user.routes.js';
+import cartRoutes from './cart.routes.js';
+import orderRoutes from './order.routes.js';
+import inventoryRoutes from './inventory.routes.js';
+import reportRoutes from './report.routes.js';
+import dashboardRoutes from './dashboard.routes.js';
+import followupRoutes from './followup.routes.js';
+import searchRoutes from './search.routes.js';
+import reviewRoutes from './review.routes.js';
+import agentRoutes from './agent.routes.js';
 
 const router = Router();
 
@@ -29,4 +29,4 @@ router.use('/search', searchRoutes);
 router.use('/reviews', reviewRoutes);
 router.use('/agent', agentRoutes);
 
-module.exports = router;
+export default router;

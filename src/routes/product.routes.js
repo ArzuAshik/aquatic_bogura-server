@@ -1,8 +1,8 @@
-const { Router } = require('express');
-const { authenticate, authorize, optionalAuth } = require('../middleware/auth.middleware');
-const { validate } = require('../validators/validate.middleware');
-const { create: createVal, update: updateVal } = require('../validators/product.validator');
-const productController = require('../controllers/product.controller');
+import { Router } from 'express';
+import { authenticate, authorize, optionalAuth } from '../middleware/auth.middleware.js';
+import { validate } from '../validators/validate.middleware.js';
+import { create as createVal, update as updateVal } from '../validators/product.validator.js';
+import productController from '../controllers/product.controller.js';
 
 const router = Router();
 
@@ -15,4 +15,4 @@ router.patch('/:id/restore', authenticate, authorize('admin'), productController
 router.post('/:id/duplicate', authenticate, authorize('admin'), productController.duplicate);
 router.patch('/:id/toggle', authenticate, authorize('admin'), productController.toggle);
 
-module.exports = router;
+export default router;

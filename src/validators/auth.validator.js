@@ -1,4 +1,4 @@
-const { body } = require('express-validator');
+import { body } from 'express-validator';
 
 const register = [
   body('name')
@@ -61,4 +61,5 @@ const resetPassword = [
     .withMessage('Password must be at least 6 characters'),
 ];
 
-module.exports = { register, login, changePassword, forgotPassword, resetPassword };
+export { register, login, changePassword, forgotPassword, resetPassword };
+export default { register, login, changePassword, forgotPassword, resetPassword };

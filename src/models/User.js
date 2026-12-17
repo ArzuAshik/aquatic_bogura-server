@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from 'mongoose';
 
 // Shares the "user" collection with Better Auth (which owns password,
 // sessions, emailVerified, image, timestamps). Fields the app writes
@@ -17,4 +17,4 @@ const userSchema = new mongoose.Schema(
   { collection: "user", strict: false },
 );
 
-module.exports = mongoose.model("User", userSchema);
+export default mongoose.model("User", userSchema);

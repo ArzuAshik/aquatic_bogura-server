@@ -1,5 +1,5 @@
-const { validationResult } = require('express-validator');
-const ApiError = require('../utils/ApiError');
+import { validationResult } from 'express-validator';
+import ApiError from '../utils/ApiError.js';
 
 const validate = (validations) => {
   return async (req, res, next) => {
@@ -23,4 +23,5 @@ const validate = (validations) => {
   };
 };
 
-module.exports = { validate };
+export { validate };
+export default { validate };

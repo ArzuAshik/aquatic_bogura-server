@@ -1,7 +1,7 @@
-const multer = require('multer');
-const path = require('path');
-const ApiError = require('../utils/ApiError');
-const env = require('../config/env');
+import multer from 'multer';
+import path from 'path';
+import ApiError from '../utils/ApiError.js';
+import env from '../config/env.js';
 
 // Kept in memory: image.service shrinks it and stores it in MongoDB.
 const storage = multer.memoryStorage();
@@ -22,4 +22,4 @@ const upload = multer({
   limits: { fileSize: env.maxFileSize },
 });
 
-module.exports = upload;
+export default upload;

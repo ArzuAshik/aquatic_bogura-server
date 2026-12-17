@@ -1,4 +1,4 @@
-const { body } = require('express-validator');
+import { body } from 'express-validator';
 
 const updateProfile = [
   body('name').optional().trim().isLength({ min: 2, max: 100 }),
@@ -31,4 +31,5 @@ const update = [
   body('role').optional().isIn(['customer', 'admin']),
 ];
 
-module.exports = { updateProfile, create, update };
+export { updateProfile, create, update };
+export default { updateProfile, create, update };

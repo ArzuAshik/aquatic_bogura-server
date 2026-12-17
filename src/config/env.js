@@ -1,7 +1,7 @@
-const dotenv = require('dotenv');
-const path = require('path');
+import dotenv from 'dotenv';
+import path from 'path';
 
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+dotenv.config({ path: path.resolve(import.meta.dirname, '../../.env') });
 
 const env = {
   port: parseInt(process.env.PORT, 10) || 5000,
@@ -36,4 +36,4 @@ const env = {
   isProd: process.env.NODE_ENV === 'production',
 };
 
-module.exports = env;
+export default env;

@@ -1,5 +1,5 @@
-const ApiError = require('../utils/ApiError');
-const env = require('../config/env');
+import ApiError from '../utils/ApiError.js';
+import env from '../config/env.js';
 
 const errorHandler = (err, req, res, next) => {
   let statusCode = err.statusCode || 500;
@@ -52,4 +52,4 @@ const errorHandler = (err, req, res, next) => {
   res.status(statusCode).json(response);
 };
 
-module.exports = errorHandler;
+export default errorHandler;

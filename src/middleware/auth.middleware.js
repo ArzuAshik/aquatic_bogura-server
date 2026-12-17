@@ -1,6 +1,6 @@
-const User = require('../models/User');
-const ApiError = require('../utils/ApiError');
-const { getAuth, fromNodeHeaders } = require('../lib/auth');
+import User from '../models/User.js';
+import ApiError from '../utils/ApiError.js';
+import { getAuth, fromNodeHeaders } from '../lib/auth.js';
 
 const authenticate = async (req, res, next) => {
   try {
@@ -53,4 +53,5 @@ const authorize = (...roles) => {
 // Sets req.user when a valid session exists; anonymous requests pass through.
 const optionalAuth = (req, res, next) => authenticate(req, res, () => next());
 
-module.exports = { authenticate, authorize, optionalAuth };
+export { authenticate, authorize, optionalAuth };
+export default { authenticate, authorize, optionalAuth };

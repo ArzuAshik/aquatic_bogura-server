@@ -1,6 +1,6 @@
-const { Router } = require('express');
-const { authenticate, authorize } = require('../middleware/auth.middleware');
-const reportController = require('../controllers/report.controller');
+import { Router } from 'express';
+import { authenticate, authorize } from '../middleware/auth.middleware.js';
+import reportController from '../controllers/report.controller.js';
 
 const router = Router();
 
@@ -13,4 +13,4 @@ router.get('/top-customers', authenticate, authorize('admin'), reportController.
 router.get('/best-categories', authenticate, authorize('admin'), reportController.bestCategories);
 router.get('/export', authenticate, authorize('admin'), reportController.export);
 
-module.exports = router;
+export default router;

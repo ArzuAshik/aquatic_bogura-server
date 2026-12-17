@@ -1,9 +1,9 @@
-const User = require('../models/User');
-const Order = require('../models/Order');
-const Cart = require('../models/Cart');
-const ApiError = require('../utils/ApiError');
-const mongoose = require('mongoose');
-const { getAuth } = require('../lib/auth');
+import User from '../models/User.js';
+import Order from '../models/Order.js';
+import Cart from '../models/Cart.js';
+import ApiError from '../utils/ApiError.js';
+import mongoose from 'mongoose';
+import { getAuth } from '../lib/auth.js';
 
 // Adds orderCount and totalSpent (paid orders only) to each customer.
 const withOrderStats = async (users) => {
@@ -200,7 +200,5 @@ const customerOrders = async (customerId, { page = 1, limit = 20 } = {}) => {
   return { orders, total, page, limit };
 };
 
-module.exports = {
-  getProfile, updateProfile, myOrders, dashboard,
-  list, create, getById, update, softDelete, activate, deactivate, customerOrders,
-};
+export { getProfile, updateProfile, myOrders, dashboard, list, create, getById, update, softDelete, activate, deactivate, customerOrders };
+export default { getProfile, updateProfile, myOrders, dashboard, list, create, getById, update, softDelete, activate, deactivate, customerOrders };

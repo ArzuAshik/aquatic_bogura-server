@@ -1,10 +1,10 @@
-const Order = require('../models/Order');
-const Product = require('../models/Product');
-const User = require('../models/User');
-const ApiError = require('../utils/ApiError');
-const exceljs = require('exceljs');
-const { Parser } = require('json2csv');
-const PDFDocument = require('pdfkit');
+import Order from '../models/Order.js';
+import Product from '../models/Product.js';
+import User from '../models/User.js';
+import ApiError from '../utils/ApiError.js';
+import exceljs from 'exceljs';
+import { Parser } from 'json2csv';
+import PDFDocument from 'pdfkit';
 
 // --- Aggregations ---
 
@@ -348,8 +348,5 @@ const exportPDF = (data, reportType) => {
   });
 };
 
-module.exports = {
-  salesReport, revenueReport, profitReport,
-  topProducts, leastProducts, topCustomers, bestCategories,
-  exportReport,
-};
+export { salesReport, revenueReport, profitReport, topProducts, leastProducts, topCustomers, bestCategories, exportReport };
+export default { salesReport, revenueReport, profitReport, topProducts, leastProducts, topCustomers, bestCategories, exportReport };

@@ -1,4 +1,4 @@
-const { body } = require('express-validator');
+import { body } from 'express-validator';
 
 const placeOrder = [
   body('shippingAddress').isObject().withMessage('Shipping address is required'),
@@ -37,4 +37,5 @@ const updateOrder = [
   body('notes').optional().trim(),
 ];
 
-module.exports = { placeOrder, adminCreate, updateStatus, updateOrder };
+export { placeOrder, adminCreate, updateStatus, updateOrder };
+export default { placeOrder, adminCreate, updateStatus, updateOrder };

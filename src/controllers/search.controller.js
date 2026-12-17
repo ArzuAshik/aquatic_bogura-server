@@ -1,6 +1,6 @@
-const searchService = require('../services/search.service');
-const asyncHandler = require('../utils/asyncHandler');
-const ApiResponse = require('../utils/ApiResponse');
+import searchService from '../services/search.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import ApiResponse from '../utils/ApiResponse.js';
 
 const globalSearch = asyncHandler(async (req, res) => {
   const { q, type, page, limit } = req.query;
@@ -17,4 +17,5 @@ const globalSearch = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { globalSearch };
+export { globalSearch };
+export default { globalSearch };

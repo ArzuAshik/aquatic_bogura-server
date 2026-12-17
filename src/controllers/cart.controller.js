@@ -1,6 +1,6 @@
-const cartService = require('../services/cart.service');
-const asyncHandler = require('../utils/asyncHandler');
-const ApiResponse = require('../utils/ApiResponse');
+import cartService from '../services/cart.service.js';
+import asyncHandler from '../utils/asyncHandler.js';
+import ApiResponse from '../utils/ApiResponse.js';
 
 const getCart = asyncHandler(async (req, res) => {
   const cart = await cartService.getCart(req.user._id);
@@ -29,4 +29,5 @@ const clearCart = asyncHandler(async (req, res) => {
   ApiResponse.success(res, cart, 'Cart cleared');
 });
 
-module.exports = { getCart, addItem, updateItem, removeItem, clearCart };
+export { getCart, addItem, updateItem, removeItem, clearCart };
+export default { getCart, addItem, updateItem, removeItem, clearCart };
