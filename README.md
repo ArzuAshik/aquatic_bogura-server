@@ -20,6 +20,8 @@ cp .env.example .env        # BETTER_AUTH_SECRET must match the client's
 # 3. Install, create the admin + categories, start
 npm install
 npm run seed                # admin@aquaticbogura.com / admin123
+npm run seed:fake           # optional demo data: 91 products, 80 customers, 600 orders
+                            # (--reset replaces it; PIXABAY_KEY=... for real product photos)
 npm start                   # http://localhost:5000  (npm run dev = auto-restart)
 ```
 

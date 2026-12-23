@@ -1,0 +1,6 @@
+requirements.txt
+api-docs.html
+api-test-report.*
+docs
+test
+test-all-apis.cjs
